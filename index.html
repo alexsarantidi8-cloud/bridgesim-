@@ -195,7 +195,7 @@ body.steering #wkSteer{display:block}body.steering #wUse{display:block!important
     <div class="pane on" id="pW">
       <div class="screen"><canvas id="vis" width="1280" height="860" aria-label="Вид с мостика"></canvas><canvas id="walkC" width="1280" height="860" aria-hidden="true"></canvas><div id="walkJ" class="wj"><div id="walkK" class="wkn"></div></div><div id="walkOv" class="wov"><button class="btn" id="wUse">E</button><button class="btn sm" id="wFull" title="На весь экран">⛶</button><button class="btn sm" id="wView" title="Вид от 1-го/3-го лица">👤</button><button class="btn sm" id="wExit" title="Выйти из режима">✕</button></div><button class="btn sm fsx" id="fsX" title="Свернуть">✕ Свернуть</button><div id="walkHint" class="whint">Идите джойстиком слева, смотрите — пальцем по экрану</div></div>
       <div class="ctl main"><button class="btn ghost sm" id="lkL">◀</button><button class="btn ghost sm" id="look0">прямо</button><button class="btn ghost sm" id="lkR">▶</button>
-        <button class="btn ghost sm" id="viewB">👁 Мостик</button><button class="btn ghost sm" id="walkB">🚶 Ходить</button><button class="btn ghost sm" id="bigB">⛶ Большой экран</button><button class="btn ghost sm" id="zoomB">Бинокль</button><button class="btn ghost sm" id="vhfB">📻 УКВ</button><button class="btn ghost sm" id="ancB">⚓ Якорь</button><span id="lookv" style="margin-left:auto">0°</span></div>
+        <button class="btn ghost sm" id="viewB">👁 Мостик</button><button class="btn ghost sm" id="walkB">🚶 Ходить</button><button class="btn ghost sm" id="bigB">⛶ Большой экран</button><button class="btn ghost sm" id="zoomB">Бинокль</button><button class="btn ghost sm" id="vhfB">📻 УКВ</button><button class="btn ghost sm" id="ancB">⚓ Якорь</button><button class="btn ghost sm" id="voyB">🧭 Рейс</button><button class="btn ghost sm" id="crewB">👥 Экипаж</button><span id="lookv" style="margin-left:auto">0°</span></div>
       <details class="more" id="manP" open><summary>🎛 Штурвал и гирокомпас</summary>
       <div class="hmrow" style="grid-template-columns:1fr 1fr;gap:6px">
         <div class="hmc"><canvas id="wheelM" width="300" height="300" style="max-width:140px;margin:0 auto;touch-action:none" aria-label="Штурвал"></canvas><small id="wheelMT">Ведите пальцем по кругу</small></div>
@@ -330,6 +330,24 @@ body.steering #wkSteer{display:block}body.steering #wUse{display:block!important
   <p class="hint">Вы: OCEAN SPIRIT · позывной D5BM3 · MMSI 213574000. Если судно не уступает, вызовите его. Если вызывают вас, ответьте.</p>
   <button class="btn ghost" id="vClose">Закрыть</button></div></div>
 <div id="teamP" style="display:none;position:fixed;left:8px;right:8px;bottom:8px;max-height:62vh;overflow:auto;z-index:35;background:#0c2033;border:1px solid #3fb6e8;border-radius:14px;padding:10px"></div>
+<div class="modal" id="voyM"><div class="box" style="max-width:860px">
+<h2 style="margin:0 0 6px">🧭 Рейс WECO SENNA: Сингапур → Неаполь</h2>
+<div id="voyC" style="font-size:.9rem"></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
+<button class="btn sm" id="voyGo">▶ Начать рейс</button><span class="hint" style="align-self:center">Ускорение рейса:</span>
+<button class="btn ghost sm" data-vr="1">×1</button><button class="btn ghost sm" data-vr="60">×60</button><button class="btn ghost sm" data-vr="600">×600</button><button class="btn ghost sm" data-vr="3600">×3600</button>
+<button class="btn ghost sm" id="voyScr">Скруббер</button><button class="btn ghost sm" id="voySave">💾 Сохранить</button><button class="btn ghost sm" id="voyLoad">📂 Загрузить</button><button class="btn ghost sm" id="voyNew">↺ Новый рейс</button></div>
+<details><summary><b>STATE и ACTIONS для ИИ-ведущего</b> (мастер-промт v4, п. 16.3)</summary>
+<p class="hint">STATE: скопируйте и вставьте в чат с ИИ. ACTIONS: вставьте ответ ИИ (JSON) и нажмите «Применить». Разрешены только say, event, npc, doc, check; числа физики, позиции, топлива ИИ не меняет.</p>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn sm" id="voyState">📋 Скопировать STATE</button><button class="btn sm" id="voyAct">✅ Применить ACTIONS</button></div>
+<textarea id="voyTA" style="width:100%;min-height:140px;font:12px ui-monospace,monospace;background:#0a141c;color:#cfe;border:1px solid var(--line);border-radius:8px;padding:8px"></textarea>
+<div id="voyActR" class="hint"></div></details>
+<div style="text-align:right;margin-top:8px"><button class="btn" id="voyX">Закрыть</button></div></div></div>
+<div class="modal" id="crewM"><div class="box" style="max-width:900px">
+<h2 style="margin:0 0 6px">👥 Экипаж и вахты (STCW/MLC)</h2>
+<p class="hint">Вахты: 2-й пом. + AB 00–04/12–16 · старпом + AB 04–08/16–20 · 3-й пом. + AB 08–12/20–24; механики по сменам; остальные на дневных работах. Норма отдыха: не меньше 10 ч за 24 ч и 77 ч за 7 суток.</p>
+<div id="crewC" style="overflow:auto"></div>
+<div style="text-align:right;margin-top:8px"><button class="btn" id="crewX">Закрыть</button></div></div></div>
 <div class="modal" id="thM"><div class="box"></div></div>
 <div class="modal" id="crs"><div class="box" style="max-width:340px"><h2>Курс автопилота</h2>
   <input id="crsIn" type="number" inputmode="numeric" min="0" max="359" step="1" style="width:100%;font:700 2rem system-ui;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0a1623;color:var(--ink);text-align:center" placeholder="000">
@@ -5090,6 +5108,103 @@ function walkDraw(S,t){
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);wAttrib(gl,_wGlass);gl.drawArrays(gl.TRIANGLES,0,_wGlassN);gl.depthMask(true);gl.disable(gl.BLEND);
 }
 
+/* ===== Модуль V «Рейс» + Crew Scheduler (мастер-промт v4, этапы 1–2) =====
+   Слой «Рейс»: время UTC/судовое, маршрут Сингапур → Неаполь по точкам, этапы, ETA, топливо, ECA, погода.
+   Слой «Экипаж»: ~22 человека, вахты по расписанию, часы отдыха STCW/MLC, усталость, мораль, лояльность.
+   Обмен с ИИ: STATE (JSON, код → ИИ) и ACTIONS (JSON, ИИ → код, только белый список). Физику и числа рейса ИИ не меняет. */
+const VSTAGES=['0 · Сингапур, порт','1 · Сингапурский и Малаккский проливы','2 · Бенгальский залив и Индийский океан','3 · Подготовка к Аденскому заливу',
+  '4 · Аденский залив → Баб-эль-Мандеб → Красное море','5 · Суэцкий канал','6 · Средиземное море','7 · Неаполь'];
+// координаты ориентировочные [ДОПУЩЕНИЕ]: перед рейсом сверить по Sailing Directions и ECDIS
+const VWP=[
+ {n:'Сингапур, якорная стоянка',lat:1.25,lon:103.83,st:0},
+ {n:'Сингапурский пролив, TSS (запад)',lat:1.20,lon:103.50,st:1,tss:1},
+ {n:'One Fathom Bank, TSS Малакка',lat:2.88,lon:100.98,st:1,tss:1},
+ {n:'Выход из Малаккского пролива (о. Вех)',lat:5.95,lon:95.20,st:1},
+ {n:'Южнее Шри-Ланки (Дондра-Хед)',lat:5.55,lon:80.60,st:2},
+ {n:'Аравийское море, подход к Аденскому заливу',lat:12.80,lon:56.00,st:3},
+ {n:'IRTC, восточный вход',lat:13.30,lon:53.00,st:4,tss:1},
+ {n:'IRTC, западный выход',lat:11.95,lon:45.00,st:4},
+ {n:'Баб-эль-Мандеб, TSS',lat:12.60,lon:43.30,st:4,tss:1},
+ {n:'Красное море, середина',lat:20.00,lon:38.60,st:4},
+ {n:'Суэцкий залив, рейд Суэца',lat:29.80,lon:32.55,st:5,tss:1},
+ {n:'Порт-Саид, выход из канала',lat:31.30,lon:32.32,st:5,tss:1},
+ {n:'Южнее Крита',lat:34.30,lon:24.00,st:6},
+ {n:'Мессинский пролив, TSS',lat:38.10,lon:15.62,st:6,tss:1},
+ {n:'Неаполь, лоцманская станция',lat:40.75,lon:14.20,st:7,tss:1}];
+function vDist(a,b){const R=3440.065,f1=a.lat*D2R,f2=b.lat*D2R,df=f2-f1,dl=(b.lon-a.lon)*D2R;
+  const h=Math.sin(df/2)**2+Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));}
+const VLEG=VWP.slice(1).map((w,i)=>vDist(VWP[i],w)),VTOT=VLEG.reduce((a,b)=>a+b,0);
+function vRand(seed){let q=seed>>>0||7;return()=>{q=(q*1664525+1013904223)>>>0;return q/4294967296;};}
+
+/* ---- экипаж ~22 (мастер-промт v4, п.3 и 16.4) ---- */
+const CREW22=[
+ ['cap','Капитан','Master','deck',9],['co','Старпом','Chief Officer','deck',8],['o2','2-й помощник','2nd Officer','deck',7],['o3','3-й помощник','3rd Officer','deck',6],
+ ['bs','Боцман','Bosun','deck',8],['pm','Насосчик','Pumpman','deck',7],['ab1','AB Георгий','AB','deck',7],['ab2','AB Давид','AB','deck',6],['ab3','AB Ираклий','AB','deck',6],
+ ['os1','OS Нико','OS','deck',5],['os2','OS Лука','OS','deck',4],['cad','Кадет','Deck Cadet','deck',3],
+ ['ce','Старший механик','Chief Engineer','eng',9],['e2','2-й механик','2nd Engineer','eng',7],['e3','3-й механик','3rd Engineer','eng',6],['e4','4-й механик','4th Engineer','eng',5],
+ ['eto','ETO','Electro-Technical Officer','eng',7],['mot','Моторист','Oiler','eng',6],['fit','Фитер','Fitter','eng',7],['cadE','Кадет-механик','Engine Cadet','eng',3],
+ ['ck','Повар','Cook','cat',7],['stw','Стюард','Steward','cat',6]];
+// расписание работ по судовому часу (h 0–23): вахты 4-8/8-12/12-4 и дневные работы
+const W12=h=>(h>=0&&h<4)||(h>=12&&h<16),W48=h=>(h>=4&&h<8)||(h>=16&&h<20),W812=h=>(h>=8&&h<12)||(h>=20&&h<24),
+      DAY=h=>(h>=8&&h<12)||(h>=13&&h<17),GALLEY=h=>(h>=6&&h<10)||(h>=11&&h<14)||(h>=16&&h<19);
+const CSCHED={cap:h=>(h>=8&&h<12)||(h>=14&&h<16),co:W48,o2:W12,o3:W812,ab1:W12,ab2:W48,ab3:W812,bs:DAY,pm:DAY,os1:DAY,os2:DAY,cad:DAY,
+  ce:h=>h>=8&&h<17&&h!==12,e2:W12,e3:W48,e4:W812,eto:DAY,mot:DAY,fit:DAY,cadE:DAY,ck:GALLEY,stw:GALLEY};
+const CPOST={o2:'nav',co:'nav',o3:'nav',ab1:'look',ab2:'look',ab3:'look',e2:'eng_watch',e3:'eng_watch',e4:'eng_watch'};
+function crewNew(seed){const r=vRand(seed+11);
+  return CREW22.map(c=>({id:c[0],n:c[1],en:c[2],d:c[3],comp:c[4],fat:20+Math.round(r()*15),mor:65+Math.round(r()*20),loy:55+Math.round(r()*20),
+    hrs:[],restUntil:0,note:'',viol:0}));}
+function crewStatus(m,h,utc){if(m.restUntil>utc)return 'отдых (приказ)';const f=CSCHED[m.id];if(!f||!f(h))return 'отдых';
+  const p=CPOST[m.id];return p==='nav'?'вахта на мостике':p==='look'?'вахта: впередсмотрящий':p==='eng_watch'?'вахта в ЦПУ':m.d==='cat'?'камбуз':'дневные работы';}
+function crewHour(V,h){V.crew.forEach(m=>{const st=crewStatus(m,h,V.utc),work=!st.startsWith('отдых');m.hrs.push(work?1:0);if(m.hrs.length>168)m.hrs.shift();
+  m.fat=Math.max(0,Math.min(100,m.fat+(work?3.2:-4.5)));if(m.fat>70)m.mor=Math.max(0,m.mor-.6);else if(m.mor<75)m.mor+=.15;
+  const r24=24-m.hrs.slice(-24).reduce((a,b)=>a+b,0),r7=m.hrs.length>=168?168-m.hrs.reduce((a,b)=>a+b,0):99;
+  if(m.hrs.length>=24&&(r24<10||r7<77)){m.viol++;if(m.viol%6===1&&typeof S!=='undefined'&&S)ev(S,'STCW/MLC: у «'+m.n+'» отдыха меньше нормы ('+r24+' ч за 24 ч).','warn');}});}
+
+/* ---- состояние рейса ---- */
+function voyNew(seed){seed=seed||7;return {seed:seed,utc:Date.UTC(2026,11,20,6,0,0),leg:0,legDone:0,run:0,rate:1,hfo:1000,mgo:250,scrub:true,
+  log:[],crew:crewNew(seed),lastH:null,stats:{checks:[]},on:true};}
+function voyZone(V){const a=VWP[V.leg],b=VWP[Math.min(VWP.length-1,V.leg+1)],t=VLEG[V.leg]?V.legDone/VLEG[V.leg]:0,lon=a.lon+(b.lon-a.lon)*t;return Math.round(lon/15);}
+function voyPos(V){const a=VWP[V.leg],b=VWP[Math.min(VWP.length-1,V.leg+1)],t=VLEG[V.leg]?Math.min(1,V.legDone/VLEG[V.leg]):0;return {lat:a.lat+(b.lat-a.lat)*t,lon:a.lon+(b.lon-a.lon)*t};}
+function voyStage(V){return VWP[Math.min(VWP.length-1,V.leg+(V.legDone>0?1:0))].st;}
+function voyECA(V){return voyStage(V)>=6;}
+function voyWx(V){const st=voyStage(V),r=vRand(V.seed*31+Math.floor(V.utc/21600000))();
+  const base=[[3,'NE муссон, слабый'],[3,'NE муссон'],[5,'NE муссон, зыбь'],[5,'NE муссон'],[5,'SE в южной части, NNW на севере'],[3,'переменный'],[6,'зима: N–NW, мистраль/бора возможны'],[4,'переменный']][st];
+  const bf=Math.max(1,Math.min(9,base[0]+Math.round(r*2-1)));return {bft:bf,txt:base[1],vis:bf>6?'умеренная':'хорошая'};}
+function voyBurn(V,kn,hours){const v=Math.max(0,Math.abs(kn));const me=28*Math.pow(v/14.5,3)/24*hours,dg=3/24*hours,blr=1/24*hours;
+  const eca=voyECA(V),useMGO=eca&&!V.scrub;const tot=me+dg+blr+(V.scrub&&eca?.15/24*hours:0);if(useMGO)V.mgo=Math.max(0,V.mgo-tot);else V.hfo=Math.max(0,V.hfo-tot);return tot;}
+function voyTick(S,dt){const V=S.voy;if(!V||!V.on)return;const sec=dt*V.rate,kn=Math.abs(S.own.v)/KN;V.utc+=sec*1000;
+  const h=new Date(V.utc+voyZone(V)*3600000).getUTCHours();if(V.lastH===null)V.lastH=h;
+  if(h!==V.lastH){let k=(h-V.lastH+24)%24;while(k-->0)crewHour(V,(V.lastH=(V.lastH+1)%24));}
+  if(V.leg<VLEG.length&&V.started){V.legDone+=kn*sec/3600;V.run+=kn*sec/3600;voyBurn(V,kn,sec/3600);
+    while(V.leg<VLEG.length&&V.legDone>=VLEG[V.leg]){V.legDone-=VLEG[V.leg];V.leg++;const w=VWP[V.leg];
+      V.log.push({utc:V.utc,text:'Пройдена точка: '+w.n});ev(S,'Рейс: точка «'+w.n+'». Этап '+VSTAGES[w.st]+'.','info');
+      if(w.tss&&V.rate>1){V.rate=1;ev(S,'DROP TO BRIDGE: '+w.n+' — рейс переведён в реальное время мостика.','warn');}
+      if(w.st===6&&!V.ecaNote){V.ecaNote=1;ev(S,'Вход в SOx ECA Средиземного моря: сера 0,10 %. '+(V.scrub?'Работает скруббер.':'Переход на MGO.'),'warn');}
+      if(V.leg>=VLEG.length){V.rate=1;ev(S,'Рейс: прибытие к Неаполю, лоцманская станция.','info');}}}}
+function voyETA(V,kn){const left=VTOT-VLEG.slice(0,V.leg).reduce((a,b)=>a+b,0)-V.legDone;return {left:Math.max(0,left),h:kn>.5?left/kn:Infinity};}
+function fmtUTC(ms){const d=new Date(ms);return d.toISOString().slice(0,16).replace('T',' ');}
+
+/* ---- STATE / ACTIONS ---- */
+function voySTATE(S){const V=S.voy,o=S.own,kn=Math.abs(o.v)/KN,p=voyPos(V),e=voyETA(V,kn),z=voyZone(V);
+  return {utc:fmtUTC(V.utc),ship_time:fmtUTC(V.utc+z*3600000),zone:z,stage:VSTAGES[voyStage(V)],pos:{lat:+p.lat.toFixed(3),lon:+p.lon.toFixed(3)},
+    next_wp:VWP[Math.min(VWP.length-1,V.leg+1)].n,dist_to_go_nm:+e.left.toFixed(1),course:Math.round(o.h),speed_kn:+kn.toFixed(1),telegraph:TELEG[S.tel]&&TELEG[S.tel].k,
+    rudder:+S.rudder.toFixed(1),weather:voyWx(V),fuel:{hfo_t:+V.hfo.toFixed(1),mgo_t:+V.mgo.toFixed(1),scrubber:V.scrub,eca:voyECA(V)},
+    draft_m:OWN.draft,ship:{name:OWN.name,imo:OWN.imo,mmsi:OWN.mmsi,call:OWN.call},
+    crew:V.crew.map(m=>{const r24=m.hrs.length?24-m.hrs.slice(-24).reduce((a,b)=>a+b,0):24;return {id:m.id,name:m.n,rank:m.en,status:crewStatus(m,new Date(V.utc+z*3600000).getUTCHours(),V.utc),fatigue:Math.round(m.fat),morale:Math.round(m.mor),loyalty:Math.round(m.loy),rest24:r24,note:m.note};}),
+    open_events:S.events.slice(-8).map(x=>x.text),seed:V.seed};}
+function voyACTIONS(S,arr){if(!Array.isArray(arr))arr=[arr];const V=S.voy,ok=[],bad=[];
+  arr.forEach(a=>{if(!a||typeof a!=='object'){bad.push('не объект');return;}
+    if(a.t==='say'){const who=V.crew.find(m=>m.id===a.who);if(!who){bad.push('say: нет '+a.who);return;}ev(S,who.n+': «'+String(a.ru||a.en||'').slice(0,240)+'»','own');ok.push('say');}
+    else if(a.t==='event'){const sev=['info','warn','bad'].includes(a.sev)?a.sev:'info';ev(S,'Событие ('+String(a.kind||'').slice(0,40)+'): '+String(a.text||'').slice(0,300),sev);ok.push('event');}
+    else if(a.t==='npc'){const m=V.crew.find(x=>x.id===a.id);if(!m){bad.push('npc: нет '+a.id);return;}const cl=v=>Math.max(-20,Math.min(20,+v||0));
+      m.mor=Math.max(0,Math.min(100,m.mor+cl(a.mood)));m.loy=Math.max(0,Math.min(100,m.loy+cl(a.loyalty)));if(a.note)m.note=String(a.note).slice(0,120);ok.push('npc');}
+    else if(a.t==='doc'){V.log.push({utc:V.utc,text:'['+String(a.kind||'doc').slice(0,30)+'] '+JSON.stringify(a.fields||{}).slice(0,400)});ok.push('doc');}
+    else if(a.t==='check'){V.stats.checks.push({skill:String(a.skill||'').slice(0,40),result:String(a.result||'').slice(0,80)});ok.push('check');}
+    else bad.push('запрещённый тип: '+a.t);});
+  return {ok:ok,bad:bad};}
+function voySave(S){try{localStorage.setItem('bridgesim-voy',JSON.stringify(S.voy));return true;}catch(e){return false;}}
+function voyLoad(){try{const v=JSON.parse(localStorage.getItem('bridgesim-voy')||'null');return v&&v.crew?v:null;}catch(e){return null;}}
+
 /* ===== Интерфейс (телефон прежде всего) и главный цикл ===== */
 const $=id=>document.getElementById(id);
 const BKEY='bridgesim-best2';
@@ -5272,7 +5387,7 @@ function setPane(id){document.querySelectorAll('.pane').forEach(p=>p.classList.t
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setPane(b.dataset.p));
 function start(sc,seed){
   const fresh=JSON.parse(JSON.stringify(Object.assign({},sc,{done:undefined})));fresh.done=sc.done;
-  S=newStateFrom(fresh,seed||(7+SCEN.indexOf(sc)));MENU_VIEW='main';S.hum=true;S.up=Object.assign({},wal.own);applyDeck();S.dist=0;S.look=0;S.sel=null;S.autoAcq=false;S.zoom=1;S.wing=0;document.body.classList.remove('walking','walkfull');$('vis').parentNode.classList.remove('full');$('bigB').classList.remove('on');$('walkB').textContent='🚶 Ходить';$('walkB').classList.remove('on');$('wingB').textContent='Вид: центр';$('viewB').textContent='👁 Мостик';$('viewB').classList.remove('on');S.lt={mast:1,side:1,stern:1,anchor:0,nuc:0,deck:1};S.lights=true;S.ltBadT=0;S.ltWrongT=0;S.ltNucT=0;$('wingB').classList.remove('on');$('zoomB').classList.remove('on');debriefed=false;logN=0;
+  S=newStateFrom(fresh,seed||(7+SCEN.indexOf(sc)));if(typeof VOYG!=='undefined'&&VOYG)S.voy=VOYG;MENU_VIEW='main';S.hum=true;S.up=Object.assign({},wal.own);applyDeck();S.dist=0;S.look=0;S.sel=null;S.autoAcq=false;S.zoom=1;S.wing=0;document.body.classList.remove('walking','walkfull');$('vis').parentNode.classList.remove('full');$('bigB').classList.remove('on');$('walkB').textContent='🚶 Ходить';$('walkB').classList.remove('on');$('wingB').textContent='Вид: центр';$('viewB').textContent='👁 Мостик';$('viewB').classList.remove('on');S.lt={mast:1,side:1,stern:1,anchor:0,nuc:0,deck:1};S.lights=true;S.ltBadT=0;S.ltWrongT=0;S.ltNucT=0;$('wingB').classList.remove('on');$('zoomB').classList.remove('on');debriefed=false;logN=0;
   R={vecOn:true,range:6,mode:'HU',vecTrue:true,rings:true,trails:false,ebl:null,vrm:0,trN:18};DLIM={cpa:0.5*NM,tcpa:720};
   RI=0;RDR=[null,{R:{vecOn:true,range:12,mode:'NU',vecTrue:true,rings:true,trails:false,ebl:null,vrm:0,trN:18},gain:S.gain,sea:S.sea,band:'S',tune:50,auto:true}];BOTH=false;S.rIdx=0;S.rslots=RDR;
   E={range:S.sc.chart.channel&&!S.sc.chart.channel.soft?3:6};
@@ -5314,7 +5429,7 @@ $('wingB').onclick=()=>{if(!S)return;const n=((S.wing||0)+2)%3-1;S.wing=n;$('win
 const VIEWN=['👁 Мостик','🎥 Со стороны','🛰 Сверху'];
 $('viewB').onclick=()=>{if(!S)return;if(S.walk&&S.wk){S.wk.third=!S.wk.third;S.wk.face=S.wk.yaw;$('viewB').textContent=S.wk.third?'👤 Со стороны':'👁 От лица';$('wView').textContent=S.wk.third?'👁':'👤';return;}S.view3=((S.view3||0)+1)%3;S.look=0;S.zoom=1;$('zoomB').classList.remove('on');$('viewB').textContent=VIEWN[S.view3];$('viewB').classList.toggle('on',S.view3>0);};
 $('walkB').onclick=()=>{if(!S)return;if(S.walk){walkExit();$('walkB').textContent='🚶 Ходить';$('walkB').classList.remove('on');$('viewB').textContent=VIEWN[0];$('viewB').classList.remove('on');}
-  else if(walkEnter()){const fine=matchMedia('(pointer:fine)').matches;$('walkHint').textContent='[v34] '+(fine?'Мышь: просто двигайте, камера поворачивается. W A S D: ходьба, Shift: бег, E: использовать прибор, V: вид, Esc: отпустить мышь (ещё раз Esc: выход)':'Идите джойстиком слева, смотрите: пальцем по экрану');if(fine){try{$('vis').requestPointerLock();}catch(e){}}$('walkB').textContent='🚶 Выйти';$('walkB').classList.add('on');$('viewB').textContent='👁 От лица';$('wView').textContent='👤';}};
+  else if(walkEnter()){const fine=matchMedia('(pointer:fine)').matches;$('walkHint').textContent='[v35] '+(fine?'Мышь: просто двигайте, камера поворачивается. W A S D: ходьба, Shift: бег, E: использовать прибор, V: вид, Esc: отпустить мышь (ещё раз Esc: выход)':'Идите джойстиком слева, смотрите: пальцем по экрану');if(fine){try{$('vis').requestPointerLock();}catch(e){}}$('walkB').textContent='🚶 Выйти';$('walkB').classList.add('on');$('viewB').textContent='👁 От лица';$('wView').textContent='👤';}};
 $('wExit').onclick=()=>$('walkB').click();$('wUse').onclick=()=>walkUse();
 (function(){const hold=(id,k)=>{const b=$(id);if(!b)return;const on=e=>{if(S&&S.wk&&S.wk.steer){S.wk.keys[k]=true;}e.preventDefault();},off=()=>{if(S&&S.wk)S.wk.keys[k]=false;};
  b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off));};hold('stL','a');hold('stR','d');hold('stM','sp');})();$('wkClose').onclick=()=>walkUse();
@@ -5844,6 +5959,7 @@ function frame(now){
     if(!paused&&!S.ended){let left=dt*mult;
       while(left>0){const d=Math.min(.5,left);step(S,d);S.dist+=S.own.v*d;left-=d;if(S.ended)break;}}
     if(S.collided)S.collT=(S.collT||0)+dt;
+    if(S.voy&&!paused&&!S.ended)voyTick(S,dt);
     if(S.walk)walkStep(S,dt);
     if(shown('vis')){drawVisual(vctx,S,tNow);if(S.walk)walkDraw(S,tNow);}
     if(S.walk&&(drawN%6===0)){drawRadar(rctx,S,R,tNow);drawEcdis(ectx,S,E,tNow);drawGyro(gctx,S);}
@@ -5866,6 +5982,44 @@ function frame(now){
   }
   if(GFX.show&&now-fpsTxt>500){fpsTxt=now;$('fpsC').textContent=Math.round(fpsE)+' fps · '+workE.toFixed(1)+' мс · '+GQN[gfxLevel()]+(GFX.q==='auto'?' (авто)':'');}
 }
+/* ---------- Рейс и экипаж (модуль V, Crew Scheduler) ---------- */
+let VOYG=null;
+function voyEnsure(){if(!S)return null;if(!VOYG)VOYG=voyLoad()||voyNew(S.seed||7);S.voy=VOYG;return VOYG;}
+function voyRender(){const V=voyEnsure();if(!V)return;const kn=Math.abs(S.own.v)/KN,p=voyPos(V),e=voyETA(V,kn),z=voyZone(V),wx=voyWx(V),st=voyStage(V);
+  const eta=isFinite(e.h)?fmtUTC(V.utc+e.h*3600000)+' UTC ('+(e.h/24).toFixed(1)+' сут)':'— (ход 0)';
+  const day=28*Math.pow(kn/14.5,3)+3+1;
+  let html='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px">'+
+   '<div><b>UTC</b> '+fmtUTC(V.utc)+'<br><b>Судовое</b> '+fmtUTC(V.utc+z*3600000)+' (UTC'+(z>=0?'+':'')+z+')</div>'+
+   '<div><b>Этап</b> '+VSTAGES[st]+'<br><b>Позиция</b> '+p.lat.toFixed(2)+'° '+(p.lat>=0?'N':'S')+', '+p.lon.toFixed(2)+'° E</div>'+
+   '<div><b>Следующая точка</b> '+VWP[Math.min(VWP.length-1,V.leg+1)].n+'<br><b>До Неаполя</b> '+e.left.toFixed(0)+' миль · пройдено '+V.run.toFixed(0)+'</div>'+
+   '<div><b>Скорость</b> '+kn.toFixed(1)+' уз · <b>ETA</b> '+eta+'</div>'+
+   '<div><b>Топливо</b> HFO '+V.hfo.toFixed(0)+' т · MGO '+V.mgo.toFixed(0)+' т<br><b>Расход</b> ≈'+day.toFixed(1)+' т/сут [РАСЧЁТ, учебная модель]</div>'+
+   '<div><b>ECA</b> '+(voyECA(V)?'да, сера 0,10 % — '+(V.scrub?'скруббер':'MGO'):'нет')+'<br><b>Погода</b> '+wx.bft+' Бфт, '+wx.txt+', видимость '+wx.vis+'</div></div>';
+  html+='<div style="margin-top:8px;max-height:220px;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:.82rem"><tr><th align="left">#</th><th align="left">Точка (координаты ориентировочные, сверить)</th><th>Широта</th><th>Долгота</th><th>Плечо, мили</th></tr>'+
+   VWP.map((w,i)=>'<tr style="'+(i===V.leg+1?'color:#ffd23c;font-weight:700':i<=V.leg?'opacity:.55':'')+'"><td>'+i+'</td><td>'+w.n+(w.tss?' · TSS/узкость':'')+'</td><td align="center">'+w.lat.toFixed(2)+'</td><td align="center">'+w.lon.toFixed(2)+'</td><td align="center">'+(i?VLEG[i-1].toFixed(0):'—')+'</td></tr>').join('')+
+   '<tr><td></td><td><b>Всего по точкам</b></td><td></td><td></td><td align="center"><b>'+VTOT.toFixed(0)+'</b></td></tr></table></div>';
+  if(V.log.length)html+='<div class="hint" style="margin-top:6px">Журнал рейса: '+V.log.slice(-4).map(l=>fmtUTC(l.utc)+' — '+l.text).join(' · ')+'</div>';
+  $('voyC').innerHTML=html;$('voyGo').textContent=V.started?'⏸ Рейс идёт (нажмите для паузы)':'▶ Начать рейс';
+  $('voyScr').textContent='Скруббер: '+(V.scrub?'вкл':'выкл');document.querySelectorAll('[data-vr]').forEach(b=>b.classList.toggle('on',+b.dataset.vr===V.rate));}
+function crewRender(){const V=voyEnsure();if(!V)return;const z=voyZone(V),h=new Date(V.utc+z*3600000).getUTCHours();
+  $('crewC').innerHTML='<table style="width:100%;border-collapse:collapse;font-size:.82rem"><tr><th align="left">Кто</th><th align="left">Сейчас ('+String(h).padStart(2,'0')+':00 суд.)</th><th>Отдых 24 ч</th><th>Отдых 7 сут</th><th>Усталость</th><th>Мораль</th><th>Лояльность</th><th></th></tr>'+
+   V.crew.map(m=>{const n=m.hrs.length,r24=n?24-m.hrs.slice(-24).reduce((a,b)=>a+b,0):24,r7=n>=168?168-m.hrs.reduce((a,b)=>a+b,0):null,bad=(n>=24&&r24<10)||(r7!==null&&r7<77);
+     const bar=v=>'<span style="display:inline-block;width:52px;height:7px;background:#223;border-radius:4px;vertical-align:middle"><span style="display:block;height:7px;border-radius:4px;width:'+Math.round(v/100*52)+'px;background:'+(v>70?'#e55':v>40?'#fc4':'#4c8')+'"></span></span> '+Math.round(v);
+     const bar2=v=>'<span style="display:inline-block;width:52px;height:7px;background:#223;border-radius:4px;vertical-align:middle"><span style="display:block;height:7px;border-radius:4px;width:'+Math.round(v/100*52)+'px;background:'+(v<30?'#e55':v<60?'#fc4':'#4c8')+'"></span></span> '+Math.round(v);
+     return '<tr style="border-top:1px solid #1d2c38'+(bad?';color:#ff8a7a':'')+'"><td>'+m.n+'<br><span class="hint">'+m.en+' · комп. '+m.comp+'/10</span></td><td>'+crewStatus(m,h,V.utc)+(m.note?'<br><span class="hint">'+m.note+'</span>':'')+'</td><td align="center">'+r24+' ч</td><td align="center">'+(r7===null?'копится':r7+' ч')+'</td><td>'+bar(m.fat)+'</td><td>'+bar2(m.mor)+'</td><td align="center">'+Math.round(m.loy)+'</td><td><button class="btn ghost sm" data-rest="'+m.id+'">Отдых 6 ч</button></td></tr>';}).join('')+'</table>';
+  document.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>{const m=V.crew.find(x=>x.id===b.dataset.rest);m.restUntil=V.utc+6*3600000;ev(S,'Приказ: «'+m.n+'» — отдых 6 ч.','own');crewRender();});}
+$('voyB').onclick=()=>{if(!S)return;voyEnsure();$('voyM').classList.add('on');voyRender();};
+$('crewB').onclick=()=>{if(!S)return;voyEnsure();$('crewM').classList.add('on');crewRender();};
+$('voyX').onclick=()=>$('voyM').classList.remove('on');$('crewX').onclick=()=>$('crewM').classList.remove('on');
+$('voyGo').onclick=()=>{const V=voyEnsure();V.started=!V.started;ev(S,V.started?'Рейс начат: отход из Сингапура.':'Рейс на паузе.','info');voyRender();};
+document.querySelectorAll('[data-vr]').forEach(b=>b.onclick=()=>{const V=voyEnsure();V.rate=+b.dataset.vr;voyRender();});
+$('voyScr').onclick=()=>{const V=voyEnsure();V.scrub=!V.scrub;voyRender();};
+$('voySave').onclick=()=>{$('voyActR').textContent=voySave(S)?'Рейс сохранён в этом браузере.':'Не удалось сохранить (нет хранилища).';};
+$('voyLoad').onclick=()=>{const v=voyLoad();if(v){VOYG=v;S.voy=v;voyRender();$('voyActR').textContent='Рейс загружен.';}else $('voyActR').textContent='Сохранённого рейса нет.';};
+$('voyNew').onclick=()=>{VOYG=voyNew((S.seed||7)+Math.floor(Math.random()*999));S.voy=VOYG;voyRender();};
+$('voyState').onclick=()=>{const t=JSON.stringify(voySTATE(S),null,1);$('voyTA').value=t;$('voyActR').textContent='STATE в поле ниже.';try{navigator.clipboard.writeText(t).then(()=>{$('voyActR').textContent='STATE скопирован в буфер обмена (и показан в поле ниже).';}).catch(()=>{$('voyActR').textContent='STATE в поле ниже — скопируйте вручную.';});}catch(e){}};
+$('voyAct').onclick=()=>{let a;try{a=JSON.parse($('voyTA').value);}catch(e){$('voyActR').textContent='Это не JSON.';return;}const r=voyACTIONS(S,a.actions||a);$('voyActR').textContent='Применено: '+(r.ok.join(', ')||'ничего')+(r.bad.length?' · отклонено: '+r.bad.join('; '):'');};
+setInterval(()=>{if(!S)return;if($('voyM').classList.contains('on'))voyRender();if($('crewM').classList.contains('on'))crewRender();},700);
 buildMenu();requestAnimationFrame(frame);
 
 /* ---- инструкция по применению оборудования ---- */
