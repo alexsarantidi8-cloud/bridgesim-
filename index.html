@@ -144,7 +144,10 @@ details.lvl .card{padding:9px 11px}
 @media(min-width:900px){#rdDual.both{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rdDual.both #radar2w{margin-top:0!important}}
 #vis.aa{filter:blur(.35px)}
 body.walking .pane:not(#pW):not(.wkov){display:none!important}body.walking .tabs{display:none!important}
-body.walking .pane.wkov{display:block!important;position:fixed;inset:0;z-index:70;background:#06101a;overflow:auto;padding:12px 12px 90px}
+body.walking .pane.wkov{display:block!important;position:fixed;inset:0;z-index:70;background:rgba(4,10,16,.72);overflow:auto;padding:3vh 12px 90px}
+body.walking .pane.wkov>*{max-width:min(560px,92vw);margin-left:auto!important;margin-right:auto!important}
+body.walking .pane.wkov .screen{max-width:min(520px,66vh,92vw)!important;border-radius:14px;box-shadow:0 8px 30px #000a}
+body.walking .pane.wkov canvas{max-width:100%;height:auto}
 #wkClose{position:fixed;top:8px;right:8px;z-index:80;display:none;min-height:44px}body.wkpanel #wkClose{display:block}
 #wUse{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:4;display:none;min-height:46px;padding:6px 18px;border-radius:12px;background:rgba(63,182,232,.95);color:#04202f;border:0;font:800 1rem system-ui}
 #fpsC{position:fixed;left:6px;top:6px;z-index:50;background:rgba(0,0,0,.62);color:#7dffb0;font:700 11px ui-monospace,Menlo,Consolas,monospace;padding:3px 7px;border-radius:6px;pointer-events:none;display:none}
@@ -4137,6 +4140,15 @@ function wAtlasA(){
   R('posterO',150,200,(c,w,h)=>{rect(c,'#f8f6f4',0,0,w,h);rect(c,'#e87a28',0,0,w,34);tx(c,'Mooring',w/2,24,18,'#222','center','bold');for(let i=0;i<6;i++)rect(c,'#d8d8d8',10+(i%2)*68,46+((i/2)|0)*50,58,44);});
   R('clockw',200,200,(c,w,h)=>{rect(c,'#d86a30',0,0,w,h);rect(c,'#c85a20',10,10,w-20,h-20);c.fillStyle='#f4f2e8';c.beginPath();c.arc(100,100,80,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=3;for(let i=0;i<12;i++){const a=i/12*6.283;c.beginPath();c.moveTo(100+Math.cos(a)*66,100+Math.sin(a)*66);c.lineTo(100+Math.cos(a)*76,100+Math.sin(a)*76);c.stroke();}c.lineWidth=5;c.beginPath();c.moveTo(100,100);c.lineTo(100,48);c.moveTo(100,100);c.lineTo(138,112);c.stroke();});
   R('pf',240,300,(c,w,h)=>{rect(c,'#fafafa',0,0,w,h);c.fillStyle='#0a0a0a';c.textAlign='center';c.font='bold 66px Arial Black,Arial,sans-serif';c.fillText('Pink',w/2,110);c.fillText('Floyd',w/2,190);});
+  R('ovh',720,160,(c,w,h)=>{rect(c,'#7fa6a2',0,0,w,h);const sq=(x,col)=>{rect(c,'#101214',x,18,92,110);rect(c,col,x+6,24,80,98);};
+    sq(14,'#f0f0e8');c.strokeStyle='#111';c.lineWidth=3;c.beginPath();c.arc(60,73,30,0,7);c.stroke();c.lineWidth=4;c.beginPath();c.moveTo(60,73);c.lineTo(60,50);c.moveTo(60,73);c.lineTo(76,80);c.stroke();
+    rect(c,'#101214',118,18,92,110);c.fillStyle='#f4f4ee';c.beginPath();c.arc(164,73,40,0,7);c.fill();c.lineWidth=4;c.strokeStyle='#111';c.beginPath();c.moveTo(164,73);c.lineTo(166,40);c.stroke();tx(c,'M/E RPM',164,122,9,'#222','center','bold');
+    [222,326].forEach(x=>{rect(c,'#150808',x,18,96,110);for(let i=0;i<14;i++){c.fillStyle='#f33';c.fillRect(x+10+(i%7)*11,50+((i/7)|0)*24,5,5);}});
+    c.fillStyle='#111';c.beginPath();c.arc(500,72,60,0,7);c.fill();c.fillStyle='#e8d9bc';c.beginPath();c.arc(500,72,52,0,7);c.fill();c.strokeStyle='#333';c.lineWidth=2;for(let i=0;i<36;i++){const a=i/36*6.283;c.beginPath();c.moveTo(500+Math.cos(a)*44,72+Math.sin(a)*44);c.lineTo(500+Math.cos(a)*50,72+Math.sin(a)*50);c.stroke();}c.lineWidth=6;c.beginPath();c.moveTo(500,72);c.lineTo(500,34);c.stroke();
+    [572,630].forEach(x=>{rect(c,'#15171a',x,30,52,70);for(let i=0;i<6;i++)rect(c,'#566',x+8+(i%3)*14,70+((i/3)|0)*10,8,5);});
+    rect(c,'#0f1014',692,14,24,0);rect(c,'#0f1014',640,14,0,0);
+    rect(c,'#111',690,18,26,0);
+  });
   R('lalizas',260,360,(c,w,h)=>{rect(c,'#d8dadc',0,0,w,h);tx(c,'INTERNATIONAL',w/2,40,26,'#d02a2a','center','bold');tx(c,'SIGNALING  FLAGS',w/2,70,24,'#d02a2a','center','bold');rect(c,'#fff',14,84,232,230);for(let r=0;r<5;r++)for(let q=0;q<7;q++){const k=(r*7+q)*5;rect(c,['#d33','#27a','#eb3','#eee','#111','#3a6'][k%6],20+q*32,92+r*44,26,34);if(k%3===0)rect(c,['#eee','#d33','#27a'][(k/3)%3|0],20+q*32,92+r*44,13,34);}});
   return {cv:cv,T:T};
 }
@@ -4161,7 +4173,7 @@ function wLiveUpdate(S){
 /* ---------- комната ---------- */
 function wBuildRoom(A){
   const B=[],T=A.T;_wBlk=[];
-  const TEAL=[46,78,134],CREAM=[226,224,212],BEIGE=[150,98,54],WOOD=[176,118,64],MUL=[222,156,64],DESK=[150,100,56];
+  const TEAL=[150,200,192],CREAM=[226,224,212],BEIGE=[150,98,54],WOOD=[176,118,64],MUL=[222,156,64],DESK=[130,178,170];
   // пол, потолок
   gq(B,[-12,WH,-8],[12,WH,-8],[12,WH,9],[-12,WH,9],[0,-1,0],[104,108,112],10);
   // крылья мостика
@@ -4205,6 +4217,10 @@ function wBuildRoom(A){
   bx(B,-11,11,WH-.22,WH-.14,-5.6,-5.2,[52,54,58]);bx(B,-11,11,WH-.22,WH-.14,3.4,3.8,[52,54,58]);
   [[-5,-2],[5,-2],[-5,5],[5,5],[0,-6.6]].forEach(p=>{bx(B,p[0]-.3,p[0]+.3,WH-.04,WH,p[1]-.3,p[1]+.3,[150,154,158]);for(let i=0;i<5;i++)bx(B,p[0]-.26+i*.11,p[0]-.2+i*.11,WH-.05,WH-.035,p[1]-.28,p[1]+.28,[60,62,66]);});
   [[-2,0.7],[6,0.7],[-8,5]].forEach(p=>bx(B,p[0]-.07,p[0]+.07,WH-.05,WH,p[1]-.07,p[1]+.07,[238,238,236]));
+  // потолочная панель над передними окнами (часы, обороты, ROT, угол руля, эхолот, ветер)
+  bx(B,-4.0,4.0,2.0,WH,7.2,9.0,[44,46,52]);
+  fq(B,'-z',7.19,-4.0,4.0,2.0,WH,[44,46,52],0);
+  gq(B,[-3.6,2.58,7.18],[3.6,2.58,7.18],[3.6,2.12,7.18],[-3.6,2.12,7.18],[0,0,-1],[255,255,255],8,T.ovh);
   // купол камеры
   bx(B,-.2,.2,2.4,WH,0,.4,[40,40,44]);
 
@@ -4217,10 +4233,14 @@ function wBuildRoom(A){
   // центральный пульт
   conGeo(-3.3,3.3,6.0,8.0);
   // экраны на центральном пульте: РЛС, пустой, конн-дисплей, ЭКНИС
-  const scr=(x0,x1,y0,y1,z,uv,mat,bez)=>{bx(B,x0-.06,x1+.06,y0-.06,y1+.06,z,z+.12,[16,18,20]);bx(B,(x0+x1)/2-.05,(x0+x1)/2+.05,y0-.4,y0-.06,z+.02,z+.1,[20,22,24]);fq(B,'-z',z-.006,x0-(bez?.05:0),x1+(bez?.05:0),y0-(bez?.05:0),y1+(bez?.05:0),[18,20,22],0);fq(B,'-z',z-.012,x0,x1,y0,y1,[255,255,255],mat,uv);};
+  const scr=(x0,x1,y0,y1,z,uv,mat,bez)=>{ // монитор лежит под углом, низкий профиль
+    const h=y1-y0,t=.66,c=Math.cos(t),sn=Math.sin(t),yb=1.03,n=[0,sn,-c],P=(x,hh,off)=>[x,yb+hh*c,z+hh*sn+(off||0)];
+    const bz=(a0,a1,h0,h1,col,m,uvv,off,nn)=>gq(B,P(a0,h1,off),P(a1,h1,off),P(a1,h0,off),P(a0,h0,off),nn||n,col,m,uvv);
+    bz(x0-.05,x1+.05,-.02,h+.06,[16,18,20],0,null,.012);
+    bz(x0,x1,0,h,[255,255,255],mat,uv,0);
+    bx(B,x0-.05,x1+.05,yb-.02,yb+h*c*.55,z+.06,z+h*sn*.7,[20,22,24]);};
   const LA=(k)=>{const t=WLT[k];return t;};
-  scr(-2.9,-1.9,1.1,1.65,7.55,LA('radar'),5,1);scr(1.45,3.05,1.1,1.62,7.55,LA('ecdis'),5,1);
-  fq(B,'-z',7.54,-1.3,1.3,1.1,1.62,[10,12,14],0);fq(B,'-z',7.536,-1.2,1.2,1.15,1.58,[16,18,20],0);
+  scr(-3.05,-1.95,1.08,1.66,7.3,LA('radar'),5,1);scr(1.95,3.05,1.08,1.66,7.3,LA('ecdis'),5,1);
   scr(-1.2,-.1,1.1,1.4,7.1,LA('conn'),5,1);scr(.1,1.2,1.1,1.4,7.1,LA('eng'),5,1);
   // рулевая колонка с оранжевым циферблатом и телеграф
   solid(B,-.55,.55,0,1.1,5.2,5.95,[170,200,196],2);fq(B,'-z',5.195,-.5,.5,.55,1.05,[255,255,255],8,T.wheel);
@@ -4231,12 +4251,12 @@ function wBuildRoom(A){
   sq(B,-.6,.6,1.03,6.2,1.04,6.7,[255,255,255],8,T.keys);
   // порт-консоль
   conGeo(-9.8,-3.7,6.4,8.2);
-  scr(-9.4,-7.9,1.1,1.62,7.9,LA('ecdis'),5,1);scr(-7.3,-6.3,1.1,1.65,7.9,LA('radar'),5,1);scr(-5.8,-4.3,1.1,1.62,7.9,LA('ecdis'),5,1);
+  scr(-9.4,-8.3,1.08,1.66,7.55,LA('ecdis'),5,1);scr(-7.9,-6.8,1.08,1.66,7.55,LA('radar'),5,1);scr(-6.3,-5.2,1.08,1.66,7.55,LA('ecdis'),5,1);
   sq(B,-9.5,-5.5,1.02,6.5,1.06,7.0,[255,255,255],8,T.knobs);sq(B,-5.2,-4.0,1.02,6.5,1.06,6.9,[255,255,255],8,T.keys);
   // стбд-консоль
   conGeo(3.7,9.8,6.4,8.2);
-  fq(B,'-z',7.9,3.9,5.3,1.05,1.75,[255,255,255],8,T.switches);
-  scr(5.7,7.9,1.1,1.7,7.9,[...T.engmon],8,1);fq(B,'-z',7.9,8.0,8.8,1.05,1.75,[255,255,255],8,T.vdr);fq(B,'-z',7.9,8.9,9.7,1.05,1.85,[255,255,255],8,T.manob);
+  fq(B,'-z',7.95,3.9,5.3,1.05,1.6,[255,255,255],8,T.switches);
+  scr(5.7,7.9,1.1,1.62,7.55,[...T.engmon],8,1);fq(B,'-z',7.95,8.0,8.8,1.05,1.6,[255,255,255],8,T.vdr);fq(B,'-z',7.95,8.9,9.7,1.05,1.7,[255,255,255],8,T.manob);
   sq(B,3.9,5.5,1.02,6.5,1.1,7.0,[255,255,255],8,T.navlight);
   [[6.0,.5],[7.0,.6]].forEach(p=>{fq(B,'-z',6.5,p[0],p[0]+.35,1.03,1.28,[255,255,255],8,T.alarm);});
   bx(B,7.9,8.12,1.02,1.22,6.4,6.65,[20,22,24]);bx(B,8.15,8.37,1.02,1.22,6.4,6.65,[20,22,24]); // бинокль
@@ -4308,8 +4328,15 @@ function wBuildRoom(A){
     bx(B,x-.1,x+.1,.9,1.0,6.0,7.0,[240,240,238]);
     bx(B,x-.08,x+.08,1.0,1.6,6.2,6.9,[240,84,28]);bx(B,x-.09,x+.09,1.15,1.45,6.3,6.8,[250,250,250]);
     bx(B,x-.1,x+.1,.7,1.7,7.6,8.1,[240,240,238]);bx(B,x-.14,x+.14,.9,1.4,7.7,8.0,[250,250,250]);});
+  // клавиатуры и трекболы перед экранами, решётки вентиляции, дворники
+  const kb=(xc,z)=>{bx(B,xc-.27,xc+.27,.98,1.015,z,z+.2,[24,26,30]);for(let k=0;k<4;k++)bx(B,xc-.25,xc+.25,1.015,1.022,z+.02+k*.042,z+.052+k*.042,[58,60,66]);
+    bx(B,xc+.34,xc+.5,.98,1.03,z+.02,z+.18,[22,24,28]);bx(B,xc+.39,xc+.45,1.03,1.045,z+.07,z+.13,[236,236,232]);};
+  [-2.5,2.5].forEach(x=>kb(x,6.9));[-8.85,-7.35,-5.75].forEach(x=>kb(x,7.2));
+  const vent=(x0,x1,zf)=>{bx(B,x0,x1,.2,.76,zf-.025,zf-.005,[132,180,172]);for(let y=.3;y<.7;y+=.05)bx(B,x0+.08,x1-.08,y,y+.018,zf-.03,zf-.02,[40,70,66]);};
+  [[-3.1,-1.1,6.0],[1.1,3.1,6.0],[-9.6,-7.3,6.4],[-6.9,-4.0,6.4],[4.0,6.9,6.4],[7.3,9.6,6.4]].forEach(v=>vent(v[0],v[1],v[2]));
+  for(let x=-10.8;x<12;x+=2.4)bx(B,x-.015,x+.015,1.0,2.3,8.84,8.87,[18,18,20]);
   // пол: сетка с запечённой тенью у стен и пультов
-  {const st=.5,fb=[204,152,92];
+  {const st=.5,fb=[40,78,104];
     const aoF=(x,z)=>{let d=1e9;for(let i=0;i<_wBlk.length;i++){const b=_wBlk[i],dx=Math.max(b[0]-x,0,x-b[1]),dz=Math.max(b[2]-z,0,z-b[3]);d=Math.min(d,Math.hypot(dx,dz));}
       const dw=Math.min(x+12,12-x,z+8,9-z);return Math.max(.38,1-.5*Math.exp(-d/.32)-.32*Math.exp(-Math.max(0,dw)/.45));};
     const pv=(x,z)=>{const a=aoF(x,z);B.push(x,0,z,0,1,0,0,0,fb[0]*a/255,fb[1]*a/255,fb[2]*a/255,1);};
@@ -4349,7 +4376,7 @@ void main(){
   vec3 base=vC;float spec=0.,shin=24.;
   if(m<.99&&m>=.0){}
   if(m>=1.&&m<2.){ // линолеум: крапинка и пятна
-    float pw=vP.x/.2;float pi=floor(pw);float pz=vP.z/1.3+hs(vec2(pi,3.))*3.;float pj=floor(pz);float pr=hs(vec2(pi,pj));base*=.86+.28*pr;float gr=vn(vec2(vP.x*9.,vP.z*1.6+pr*20.));base*=.9+.2*gr;base*=1.-.35*smoothstep(.93,1.,fract(pw))-.3*smoothstep(.985,1.,fract(pz));base*=.92+.16*vn(vP.xz*.7);spec=.4;shin=40.;
+    float sp=hs(floor(vP.xz*55.));base*=.92+.14*sp;base*=.9+.2*vn(vP.xz*.8);spec=.5;shin=60.;
   }else if(m>=2.&&m<3.){spec=N.y>.7?.55:.24;shin=N.y>.7?34.:20.;base*=.96+.06*vn(vP.xz*9.+vP.y*4.);}
   else if(m>=3.&&m<4.){float g=sin((vP.x+vP.z)*52.+sin(vP.y*6.)*1.6)*.5+.5;base*=.88+.12*g;spec=.1;}
   else if(m>=4.&&m<5.){base=texture(uT0,vUV).rgb;}
