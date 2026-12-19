@@ -4125,6 +4125,7 @@ function wAtlasA(){
   R('keys',300,140,(c,w,h)=>{rect(c,'#101012',0,0,w,h);for(let r=0;r<4;r++)for(let q=0;q<14;q++){tx(c,'QWERTYUIOPASDFGHJKLZXCVBNM'[(r*14+q)%26],14+q*20,30+r*30,15,'#e8a030','center','bold');}});
   R('knobs',400,200,(c,w,h)=>{rect(c,'#0e0e10',0,0,w,h);c.strokeStyle='#e8962a';c.lineWidth=5;for(let i=0;i<4;i++){c.beginPath();c.arc(60+i*90,70,30,Math.PI*.9,Math.PI*2.1);c.stroke();}c.fillStyle='#d22';c.beginPath();c.arc(w-60,140,34,0,7);c.fill();tx(c,'EBL    GAIN    SEA    VRM',w/2-30,180,12,'#e8962a','center','bold');});
   R('cdeck',512,160,(c,w,h)=>{rect(c,'#123a6a',0,0,w,h);c.strokeStyle='#e8eef4';c.lineWidth=6;c.strokeRect(8,8,w-16,h-16);c.fillStyle='#ffd23c';c.font='bold 120px Arial,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('C',34,h/2+6);c.fillStyle='#fff';c.font='bold 84px Arial,sans-serif';c.fillText('DECK',150,h/2+4);});
+  [['-5.6','BOAT','DECK'],['-8.4','A','DECK'],['-11.2','POOP','DECK'],['-14.0','UPPER','DECK'],['-16.8','MAIN','DECK']].forEach(t=>R('sg'+t[0],512,160,(c,w,h)=>{rect(c,'#123a6a',0,0,w,h);c.strokeStyle='#e8eef4';c.lineWidth=6;c.strokeRect(8,8,w-16,h-16);c.fillStyle='#ffd23c';c.font='bold 70px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t[1],w/2,h*.34);c.fillStyle='#fff';c.font='bold 56px Arial,sans-serif';c.fillText(t[2],w/2,h*.74);}));
   R('door',200,420,(c,w,h)=>{rect(c,'#d6d8d0',0,0,w,h);rect(c,'#3a4048',30,40,140,160);rect(c,'#8a8e86',24,34,152,6);for(let i=0;i<10;i++)rect(c,i%2?'#222':'#dcdcc8',i*20,390,20,30);});
   R('tape',64,64,(c,w,h)=>{rect(c,'#2a8ad0',0,0,w,h);rect(c,'#f4f4f4',20,20,24,24);});
   R('alarm',180,180,(c,w,h)=>{rect(c,'#f4efe0',0,0,w,h);c.fillStyle='#c4202a';c.beginPath();c.moveTo(90,20);c.lineTo(160,150);c.lineTo(20,150);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(90,60);c.lineTo(126,128);c.lineTo(54,128);c.closePath();c.fill();});
@@ -4284,7 +4285,17 @@ function wFrontWalk(B){
   for(let x=-12;x<=12.01;x+=1.6)bx(B,x-.035,x+.035,0,1.12,z1-.04,z1+.04,R);
 }
 const WROOF=2.85,WST={x0:6.0,x1:7.2,z0:-13.2,z1:-7.6},WCY=-2.8;
-const WSTS=[{x0:6.0,x1:7.2,zb:-13.2,yb:0,zt:-8.0,yt:2.85},{x0:-8.0,x1:-6.5,zb:-6.5,yb:-2.8,zt:-1.0,yt:0},{x0:12.5,x1:13.7,zb:-15.1,yb:-2.8,zt:-9.5,yt:0},{x0:-13.7,x1:-12.5,zb:-15.1,yb:-2.8,zt:-9.5,yt:0}];
+const WLV=[2.85,0,-2.8,-5.6,-8.4,-11.2,-14.0,-16.8],WLN={'-2.8':'C DECK','-5.6':'BOAT DECK','-8.4':'A DECK','-11.2':'POOP DECK','-14.0':'UPPER DECK','-16.8':'MAIN DECK'};
+const WSTS=[{x0:6.0,x1:7.2,zb:-13.2,yb:0,zt:-8.0,yt:2.85},{x0:-8.0,x1:-6.5,zb:-6.5,yb:-2.8,zt:-1.0,yt:0},{x0:12.5,x1:13.7,zb:-15.1,yb:-2.8,zt:-9.5,yt:0},{x0:-13.7,x1:-12.5,zb:-15.1,yb:-2.8,zt:-9.5,yt:0},
+  {x0:6.5,x1:8.0,zb:-6.5,yb:-5.6,zt:-1.0,yt:-2.8,inner:1}];
+(function(){for(let k=2;k<7;k++){const yt=WLV[k],yb=WLV[k+1],laneB=(k%2===0);[1,-1].forEach(s=>{const a=laneB?14.6:12.5,b=laneB?15.8:13.7;
+  WSTS.push({x0:s>0?a:-b,x1:s>0?b:-a,zt:laneB?-15.1:-9.5,yt:yt,zb:laneB?-9.5:-15.1,yb:yb});});}
+  [1,-1].forEach(s=>WSTS.push({x0:s>0?6.4:-7.6,x1:s>0?7.6:-6.4,zb:120.6,yb:-16.8,zt:126.6,yt:-14.0,fc:1}));})();
+function rsub(rs,hs){let out=rs.slice();hs.forEach(h=>{const nx=[];out.forEach(r=>{if(h[0]>=r[1]||h[1]<=r[0]||h[2]>=r[3]||h[3]<=r[2]){nx.push(r);return;}
+  if(h[0]>r[0])nx.push([r[0],h[0],r[2],r[3]]);if(h[1]<r[1])nx.push([h[1],r[1],r[2],r[3]]);const x0=Math.max(r[0],h[0]),x1=Math.min(r[1],h[1]);
+  if(h[2]>r[2])nx.push([x0,x1,r[2],h[2]]);if(h[3]<r[3])nx.push([x0,x1,h[3],r[3]]);});out=nx;});return out;}
+const _wBlkL={};
+function blkOf(y){const k=y.toFixed(1);if(k==='2.9'||Math.abs(y-2.85)<.01)return _wBlkR;if(Math.abs(y)<.01)return _wBlk;if(k==='-2.8')return _wBlkC;return _wBlkL[k]||(_wBlkL[k]=[]);}
 function stY(st,z){const t=Math.max(0,Math.min(1,(z-st.zb)/(st.zt-st.zb)));return st.yb+(st.yt-st.yb)*t;}
 function stIn(st,x,z){const a=Math.min(st.zb,st.zt)-.4,b=Math.max(st.zb,st.zt)+.4;return x>=st.x0+.15&&x<=st.x1-.15&&z>=a&&z<=b;}
 let _wBlkC=[];
@@ -4355,18 +4366,9 @@ function wHoleRail(B,x0,x1,z0,z1,y,openZ){ // леер вокруг проёма
 function wCDeck(B,T){
   const CY=WCY,SW=[232,234,230],DK=[118,124,126],RC=[238,238,240],YD=-16.8;
   _wBlkC=[];
-  // надстройка ниже C-палубы
-  fq(B,'+z',-20,-16,16,YD,CY,SW,2);fq(B,'-z',12,-16,16,YD,CY,SW,2);fq(B,'+x',-16,-20,12,YD,CY,SW,2);fq(B,'-x',16,-20,12,YD,CY,SW,2);
-  for(let y=CY-2.8;y>YD;y-=2.8){bx(B,-16.05,16.05,y-.08,y,-20.05,-19.97,[200,202,200]);bx(B,-16.05,16.05,y-.08,y,11.97,12.05,[200,202,200]);
-    bx(B,-16.05,-15.97,y-.08,y,-20,12,[200,202,200]);bx(B,15.97,16.05,y-.08,y,-20,12,[200,202,200]);}
   // наружный настил C-палубы (вокруг надстройки)
   const fl=(x0,x1,z0,z1)=>gq(B,[x0,CY,z0],[x1,CY,z0],[x1,CY,z1],[x0,CY,z1],[0,1,0],DK,11);
-  fl(-16,16,-20,-8);fl(-16,16,9,12);fl(-16,-12,-8,9);fl(12,16,-8,9);
-  // леера по краю
-  const rl=(x0,x1,z0,z1)=>{bx(B,x0,x1,CY+1.05,CY+1.12,z0,z1,RC);bx(B,x0,x1,CY+.55,CY+.6,z0,z1,RC);bx(B,x0,x1,CY,CY+.14,z0,z1,[70,74,78]);};
-  rl(-16,16,-20.03,-19.97);rl(-16,16,11.97,12.03);rl(-16.03,-15.97,-20,12);rl(15.97,16.03,-20,12);
-  for(let x=-16;x<=16.01;x+=1.6){bx(B,x-.035,x+.035,CY,CY+1.12,-20.04,-19.96,RC);bx(B,x-.035,x+.035,CY,CY+1.12,11.96,12.04,RC);}
-  for(let z=-20;z<=12.01;z+=1.6){bx(B,-16.04,-15.96,CY,CY+1.12,z,z+.07,RC);bx(B,15.96,16.04,CY,CY+1.12,z,z+.07,RC);}
+  wRing(B,CY,null);
   // днище палуб мостика над C-палубой и опоры
   const slab=(x0,x1,z0,z1)=>{bx(B,x0,x1,-.22,-.01,z0,z1,SW,2);gq(B,[x0,-.22,z1],[x1,-.22,z1],[x1,-.22,z0],[x0,-.22,z0],[0,-1,0],[214,216,214],2);};
   slab(12,14.2,-17,10.8);slab(-14.2,-12,-17,10.8);slab(-12,12,-17,-8);slab(-12,12,9,10);
@@ -4376,7 +4378,8 @@ function wCDeck(B,T){
     const A=p(a0,R),Bq=p(a1,R),Cq=p(a1,R-w),D=p(a0,R-w);gq(B,A,Bq,Cq,D,[0,1,0],[236,196,40],0);}}
   // зал C-палубы под мостиком
   const HW=[228,230,226];
-  gq(B,[-12,CY,-8],[12,CY,-8],[12,CY,9],[-12,CY,9],[0,1,0],[60,82,100],1);
+  rsub([[-12,12,-8,9]],[[6.5,8.0,-6.5,-1.0]]).forEach(r=>gq(B,[r[0],CY,r[2]],[r[1],CY,r[2]],[r[1],CY,r[3]],[r[0],CY,r[3]],[0,1,0],[60,82,100],1));
+  wHoleRail(B,6.5,8.0,-6.5,-1.0,CY,-1.0);
   gq(B,[-12,-.2,9],[12,-.2,9],[12,-.2,-8],[-12,-.2,-8],[0,-1,0],[196,198,200],10);
   [[-8,-4],[-3,-4],[3,-4],[8,-4],[-8,2],[-3,2],[3,2],[8,2],[-6,6.5],[0,6.5],[6,6.5]].forEach(p=>gq(B,[p[0]-.6,-.22,p[1]-.14],[p[0]+.6,-.22,p[1]-.14],[p[0]+.6,-.22,p[1]+.14],[p[0]-.6,-.22,p[1]+.14],[0,-1,0],[255,250,238],6));
   const DH=CY+2.05;
@@ -4396,7 +4399,123 @@ function wCDeck(B,T){
   wStair(B,WSTS[1],[96,104,112]);wStair(B,WSTS[2]);wStair(B,WSTS[3]);
   wHoleRail(B,-8.0,-6.5,-6.5,-1.0,0,-1.0);
   [WSTS[2],WSTS[3]].forEach(st=>wHoleRail(B,st.x0,st.x1,st.zb,st.zt,0,st.zt));
-  WSTS.slice(1).forEach(st=>{const b=[st.x0,st.x1,Math.min(st.zb,st.zt),Math.max(st.zb,st.zt)];_wBlk.push(b);_wBlkC.push(b);});
+  wLowerDecks(B,T);
+}
+function wRing(B,y,under){ // наружная палуба-кольцо вокруг надстройки с проёмами трапов
+  const DK=[118,124,126],RC=[238,238,240],SW=[232,234,230];
+  const holes=WSTS.filter(st=>Math.abs(st.yt-y)<.01&&!st.inner&&!st.fc).map(st=>[st.x0,st.x1,Math.min(st.zb,st.zt),Math.max(st.zb,st.zt)]);
+  const base=[[-16,16,-20,-8],[-16,16,9,12],[-16,-12,-8,9],[12,16,-8,9]];
+  rsub(base,holes).forEach(r=>{gq(B,[r[0],y,r[2]],[r[1],y,r[2]],[r[1],y,r[3]],[r[0],y,r[3]],[0,1,0],DK,11);
+    gq(B,[r[0],y-.22,r[3]],[r[1],y-.22,r[3]],[r[1],y-.22,r[2]],[r[0],y-.22,r[2]],[0,-1,0],[214,216,214],2);});
+  bx(B,-16.02,16.02,y-.22,y,-20.02,-19.98,SW,2);bx(B,-16.02,16.02,y-.22,y,11.98,12.02,SW,2);bx(B,-16.02,-15.98,y-.22,y,-20,12,SW,2);bx(B,15.98,16.02,y-.22,y,-20,12,SW,2);
+  const rl=(x0,x1,z0,z1)=>{bx(B,x0,x1,y+1.05,y+1.12,z0,z1,RC);bx(B,x0,x1,y+.55,y+.6,z0,z1,RC);bx(B,x0,x1,y,y+.14,z0,z1,[70,74,78]);};
+  if(y<-2.7){rl(-16,16,-20.03,-19.97);rl(-16,16,11.97,12.03);rl(-16.03,-15.97,-20,12);rl(15.97,16.03,-20,12);
+    for(let x=-16;x<=16.01;x+=1.6){bx(B,x-.035,x+.035,y,y+1.12,-20.04,-19.96,RC);bx(B,x-.035,x+.035,y,y+1.12,11.96,12.04,RC);}
+    for(let z=-20;z<=12.01;z+=1.6){bx(B,-16.04,-15.96,y,y+1.12,z,z+.07,RC);bx(B,15.96,16.04,y,y+1.12,z,z+.07,RC);}}
+  WSTS.filter(st=>Math.abs(st.yt-y)<.01&&!st.inner&&!st.fc&&st.yt<-.1).forEach(st=>wHoleRail(B,st.x0,st.x1,Math.min(st.zb,st.zt),Math.max(st.zb,st.zt),y,st.zt));
+}
+function wHouse(B,T,y,open){ // стены надстройки между палубой y и палубой выше
+  const HW=[228,230,226],DH=y+2.05,top=y+2.58,FR=[150,154,158],WIN=[30,40,54];
+  [-1,1].forEach(q=>{const x=q*12,d=q>0?'-x':'+x',o=q*.025;
+    fq(B,d,x,-8,.6,y,top,HW,2);fq(B,d,x,1.8,9,y,top,HW,2);
+    if(open){fq(B,d,x,.6,1.8,DH,top,HW,2);}else{fq(B,d,x,.6,1.8,y,top,HW,2);gq(B,q>0?[x+o,DH,.6]:[x+o,DH,1.8],q>0?[x+o,DH,1.8]:[x+o,DH,.6],q>0?[x+o,y,1.8]:[x+o,y,.6],q>0?[x+o,y,.6]:[x+o,y,1.8],[q,0,0],[255,255,255],4,T.door);}
+    bx(B,x-.08,x+.08,y,DH,.5,.6,FR);bx(B,x-.08,x+.08,y,DH,1.8,1.9,FR);bx(B,x-.08,x+.08,DH,DH+.1,.5,1.9,FR);
+    for(let z=-6.5;z<8;z+=2.2){if(z>-.2&&z<2.6)continue;const zc=z;gq(B,[x+o,y+1.75,zc-.35],[x+o,y+1.75,zc+.35],[x+o,y+1.0,zc+.35],[x+o,y+1.0,zc-.35],[q,0,0],WIN,2);}
+    gq(B,q>0?[x+o*1.2,y+2.4,2.1]:[x+o*1.2,y+2.4,3.7],q>0?[x+o*1.2,y+2.4,3.7]:[x+o*1.2,y+2.4,2.1],q>0?[x+o*1.2,y+1.9,3.7]:[x+o*1.2,y+1.9,2.1],q>0?[x+o*1.2,y+1.9,2.1]:[x+o*1.2,y+1.9,3.7],[q,0,0],[255,255,255],8,T['sg'+y.toFixed(1)]||T.cdeck);});
+  if(open){fq(B,'+z',-8,-12,8.2,y,top,HW,2);fq(B,'+z',-8,10.2,12,y,top,HW,2);fq(B,'+z',-8,8.2,10.2,DH,top,HW,2);bx(B,8.1,8.2,y,DH,-8.08,-7.92,FR);bx(B,10.2,10.3,y,DH,-8.08,-7.92,FR);}
+  else{fq(B,'+z',-8,-12,12,y,top,HW,2);gq(B,[8.2,DH,-8.025],[10.2,DH,-8.025],[10.2,y,-8.025],[8.2,y,-8.025],[0,0,-1],[255,255,255],4,T.door);}
+  for(let x=-10;x<=10;x+=2.5)gq(B,[x-.35,y+1.75,-8.025],[x+.35,y+1.75,-8.025],[x+.35,y+1.0,-8.025],[x-.35,y+1.0,-8.025],[0,0,-1],WIN,2);
+  fq(B,'-z',9,-12,12,y,y+1.0,HW,2);fq(B,'-z',9,-12,12,y+2.1,top,HW,2);
+  if(open)for(let x=-12;x<=12.01;x+=2.4)bx(B,x-.05,x+.05,y+1.0,y+2.1,8.95,9.05,FR);else fq(B,'-z',9,-12,12,y+1.0,y+2.1,WIN,2);
+  gq(B,[-12,top,9],[12,top,9],[12,top,-8],[-12,top,-8],[0,-1,0],[196,198,200],10);
+}
+function wLifeboat(B,cx,cy,cz,ang){ // свободнопадающая шлюпка на слипе, нос в корму
+  const L=8.6,N=20,M=18,OR=[240,108,24],ca=Math.cos(ang),sa=Math.sin(ang);
+  const P=(u,x,yy)=>{const zl=-u,yl=yy;return [cx+x,cy+yl*ca-zl*sa*0+(-u)*sa,cz+(-u)*ca-yl*sa*0];};
+  const sec=u=>{const t=u/L,w=1.45*Math.sqrt(Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,t*1.05)))))+.05,h=1.5*Math.sqrt(Math.max(0,Math.sin(Math.PI*Math.min(1,t*1.08))))+.05;return [w,h];};
+  for(let i=0;i<N;i++){const u0=i/N*L,u1=(i+1)/N*L,a=sec(u0),b=sec(u1);
+    for(let j=0;j<M;j++){const t0=j/M*6.2832,t1=(j+1)/M*6.2832,c0=Math.cos(t0),s0=Math.sin(t0),c1=Math.cos(t1),s1=Math.sin(t1);
+      const col=(s0>.55&&s0<.8)?[30,36,44]:OR;
+      gq(B,P(u0,a[0]*c0,a[1]*s0),P(u0,a[0]*c1,a[1]*s1),P(u1,b[0]*c1,b[1]*s1),P(u1,b[0]*c0,b[1]*s0),[c0,s0,0],col,2);}}
+}
+const WHW=[[-32.3,11.8],[-26.7,15.2],[-11.2,16.0],[100.9,16.0],[115.3,15.1],[131.8,10.1],[143.1,4.7],[150.8,0.2]];
+function wHW(z){if(z<=WHW[0][0])return WHW[0][1];for(let i=1;i<WHW.length;i++){if(z<=WHW[i][0]){const a=WHW[i-1],b=WHW[i],t=(z-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t;}}return .2;}
+function wLowerDecks(B,T){
+  const RC=[238,238,240];
+  // трапы между ярусами по бортам
+  WSTS.slice(5).forEach(st=>wStair(B,st));wStair(B,WSTS[4],[96,104,112]);
+  WSTS.slice(1).forEach(st=>{const b=[st.x0,st.x1,Math.min(st.zb,st.zt),Math.max(st.zb,st.zt)];blkOf(st.yt).push(b);blkOf(st.yb).push(b);});
+  // ярусы надстройки: Boat (зал-кают-компания), A, Poop, Upper — палубы-кольца со стенами; Main — открытая главная палуба
+  for(let k=3;k<7;k++){const y=WLV[k];wRing(B,y);wHouse(B,T,y,k===3);
+    [[-15.6,-19.6],[15.6,-19.6],[-15.6,11.6],[15.6,11.6],[0,-19.6]].forEach(p=>{cyl(B,p[0],p[1],y,y+2.58,.13,[226,228,226],2,14);blkOf(y).push([p[0]-.16,p[0]+.16,p[1]-.16,p[1]+.16]);});}
+  wHouse(B,T,WLV[7],false);
+  {const y=WLV[3]; // BOAT DECK: кают-компания
+    gq(B,[-12,y,-8],[12,y,-8],[12,y,9],[-12,y,9],[0,1,0],[110,74,48],3);
+    [[-8,-4],[-3,-4],[3,-4],[8,-4],[-8,2],[-3,2],[3,2],[8,2],[-6,6.5],[0,6.5],[6,6.5]].forEach(p=>gq(B,[p[0]-.6,y+2.56,p[1]-.14],[p[0]+.6,y+2.56,p[1]-.14],[p[0]+.6,y+2.56,p[1]+.14],[p[0]-.6,y+2.56,p[1]+.14],[0,-1,0],[255,250,238],6));
+    const bl=blkOf(y);
+    [[-7,3],[-2.5,3],[2.5,3],[-7,6.3],[-2.5,6.3],[2.5,6.3]].forEach(p=>{bx(B,p[0]-1.0,p[0]+1.0,y+.72,y+.76,p[1]-.45,p[1]+.45,[236,234,226],2);
+      [[-.9,-.38],[.9,-.38],[-.9,.38],[.9,.38]].forEach(q=>bx(B,p[0]+q[0]-.03,p[0]+q[0]+.03,y,y+.72,p[1]+q[1]-.03,p[1]+q[1]+.03,[120,124,128]));
+      [-.6,0,.6].forEach(dx=>[-1,1].forEach(sz=>{const cx=p[0]+dx,cz=p[1]+sz*.75;bx(B,cx-.2,cx+.2,y+.44,y+.48,cz-.2,cz+.2,[150,40,36]);bx(B,cx-.2,cx+.2,y+.48,y+.92,sz>0?cz+.17:cz-.2,sz>0?cz+.2:cz-.17,[150,40,36]);
+        [[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]].forEach(r=>bx(B,cx+r[0]-.015,cx+r[0]+.015,y,y+.44,cz+r[1]-.015,cz+r[1]+.015,[60,60,64]));}));
+      bl.push([p[0]-1.05,p[0]+1.05,p[1]-1.0,p[1]+1.0]);});
+    // раздаточная стойка камбуза и стенд
+    bx(B,-11.4,-5.5,y,y+1.0,-7.95,-7.2,[200,204,206],2);bx(B,-11.4,-5.5,y+1.0,y+1.04,-7.98,-7.1,[90,94,100],2);bl.push([-11.4,-5.5,-7.95,-7.2]);
+    fq(B,'+z',-7.96,-4.6,-2.6,y+1.0,y+2.1,[255,255,255],4,T.cork);gq(B,[11.97,y+2.0,4.6],[11.97,y+2.0,6.2],[11.97,y+1.3,6.2],[11.97,y+1.3,4.6],[-1,0,0],[18,20,24],0);
+    // спасательные плоты в контейнерах по бортам
+    [-1,1].forEach(q=>{[[2,0],[4.2,0],[6.4,1]].forEach((p,i)=>{if(q<0&&i===2)return;const x=q*15.3,z=p[0];bx(B,x-.45,x+.45,y,y+.35,z-.65,z+.65,[120,124,128],2);
+      for(let j=0;j<14;j++){const a=j/14*6.2832;bx(B,x+Math.cos(a)*.32-.04,x+Math.cos(a)*.32+.04,y+.72+Math.sin(a)*.32-.04,y+.72+Math.sin(a)*.32+.04,z-.6,z+.6,[246,246,244],2);}
+      blkOf(y).push([x-.5,x+.5,z-.7,z+.7]);});});
+  }
+  // свободнопадающая шлюпка на корме (POOP DECK)
+  {const y=WLV[5];bx(B,-1.6,-1.3,y,y+.5,-26,-20,[150,154,158],2);bx(B,1.3,1.6,y,y+.5,-26,-20,[150,154,158],2);
+   gq(B,[-1.6,y+2.95,-20.3],[1.6,y+2.95,-20.3],[1.6,y+.02,-28.5],[-1.6,y+.02,-28.5],[0,.94,-.34],[150,154,158],2);
+   [-1.5,1.5].forEach(x=>{bx(B,x-.08,x+.08,y,y+2.95,-20.4,-20.2,[150,154,158],2);bx(B,x-.06,x+.06,y,y+1.5,-24.5,-24.38,[150,154,158],2);});
+   wLifeboat(B,0,y+4.35,-20.3,.35);
+   gq(B,[-1.8,y,-20],[1.8,y,-20],[1.8,y,-28.6],[-1.8,y,-28.6],[0,1,0],[118,124,126],11);}
+  // главная (грузовая) палуба по всей длине танкера до бака
+  {const y=WLV[7],DK=[112,40,36],BW=[150,40,36],bl=blkOf(y),FC=WLV[6];
+    // настил по обводу корпуса полосами 1 м
+    for(let z=-32;z<126.5;z+=1){const z1=Math.min(126.5,z+1),a=wHW(z),b=wHW(z1);
+      if(z1<=-8||z>=9){gq(B,[-a,y,z],[a,y,z],[b,y,z1],[-b,y,z1],[0,1,0],DK,11);}
+      else{gq(B,[-a,y,z],[-12,y,z],[-12,y,z1],[-b,y,z1],[0,1,0],DK,11);gq(B,[12,y,z],[a,y,z],[b,y,z1],[12,y,z1],[0,1,0],DK,11);}}
+    // фальшборт и леер по обводу
+    const edge=(z0,z1,yy)=>{for(let z=z0;z<z1;z+=1){const zz=Math.min(z1,z+1);[-1,1].forEach(q=>{const xa=q*wHW(z),xb=q*wHW(zz);
+      gq(B,[xa,yy+1.0,z],[xb,yy+1.0,zz],[xb,yy,zz],[xa,yy,z],[-q,0,0],BW,2);
+      gq(B,[xa,yy+1.12,z],[xb,yy+1.12,zz],[xb,yy+1.06,zz],[xa,yy+1.06,z],[-q,0,0],RC,2);});}};
+    edge(-32,126.5,y);gq(B,[-11.8,y+1,-32.05],[11.8,y+1,-32.05],[11.8,y,-32.05],[-11.8,y,-32.05],[0,0,1],BW,2);
+    // переходной мостик по ДП
+    bx(B,-.75,.75,y+1.0,y+1.06,12,126.5,[90,94,98],11);for(let z=12;z<=126;z+=3)bx(B,-.7,.7,y,y+1.0,z-.06,z+.06,[200,204,206],2);
+    [-.75,.75].forEach(x=>bx(B,x-.025,x+.025,y+2.0,y+2.05,12,126.5,RC));bl.push([-.8,.8,12,126.5]);
+    // трубопроводы
+    [-4.5,-3.5,-2.5,2.5,3.5,4.5].forEach(x=>{bx(B,x-.18,x+.18,y+.3,y+.66,12,118,[140,150,160],2);for(let z=14;z<118;z+=6)bx(B,x-.25,x+.25,y,y+.3,z-.1,z+.1,[90,94,98],2);bl.push([x-.2,x+.2,12,118]);});
+    // крышки танков COT 1–9 (по паре на танк) и вентиляционные стояки
+    for(let k=0;k<9;k++){const z=20+k*10.5;[-1,1].forEach(q=>{const x=q*9;bx(B,x-.6,x+.6,y,y+.5,z-.6,z+.6,[200,90,80],2);cyl(B,x,z,y+.5,y+.62,.45,[220,220,214],2,16);bl.push([x-.7,x+.7,z-.7,z+.7]);
+      cyl(B,q*7,z+3,y,y+2.2,.1,[230,230,226],2,10);cyl(B,q*7,z+3,y+2.2,y+2.4,.2,[230,230,226],2,12);bl.push([q*7-.2,q*7+.2,z+2.8,z+3.2]);});}
+    // грузовой манифолд в середине (60,1 м от мостика) и шланговый кран 10 т
+    {const zm=60.1;for(let k=0;k<7;k++){const z=zm-3+k;bx(B,-11.7,11.7,y+.8,y+1.0,z-.12,z+.12,[150,156,164],2);
+       [-1,1].forEach(q=>{bx(B,q*11.7-.25,q*11.7+.25,y+.65,y+1.15,z-.25,z+.25,[60,64,70],2);});}
+     bx(B,-11.7,11.7,y,y+.8,zm-3.4,zm-3.3,[90,94,98],2);bx(B,-11.7,11.7,y,y+.8,zm+3.3,zm+3.4,[90,94,98],2);
+     [-1,1].forEach(q=>{bx(B,q*12.2-.9,q*12.2+.9,y,y+.15,zm-3.5,zm+3.5,[70,74,78],2);});
+     bl.push([-11.8,-5,zm-3.5,zm+3.5]);bl.push([5,11.8,zm-3.5,zm+3.5]);
+     cyl(B,-6,zm+6,y,y+5,.45,[236,200,40],2,18);obx(B,-6,zm+6,-13,zm+1,y+4.6,y+5.0,.35,[236,200,40],2);bl.push([-6.5,-5.5,zm+5.5,zm+6.5]);}
+    // швартовные лебёдки и кнехты
+    [[-10,-28.5],[-5,-28.5],[5,-28.5],[10,-28.5],[-12.5,110],[12.5,110],[-12.5,30],[12.5,30]].forEach(p=>{cyl(B,p[0]-.3,p[1],y,y+.6,.22,[40,42,46],2,14);cyl(B,p[0]+.3,p[1],y,y+.6,.22,[40,42,46],2,14);bl.push([p[0]-.6,p[0]+.6,p[1]-.3,p[1]+.3]);});
+    [[-8,-24],[8,-24],[-8,116],[8,116]].forEach(p=>{bx(B,p[0]-1.2,p[0]+1.2,y,y+1.0,p[1]-.8,p[1]+.8,[60,90,120],2);cyl(B,p[0],p[1],y+.4,y+1.4,.45,[70,74,80],2,16);bl.push([p[0]-1.3,p[0]+1.3,p[1]-.9,p[1]+.9]);});
+    // провизионный кран у надстройки
+    cyl(B,-13.5,14,y,y+4,.35,[236,200,40],2,16);obx(B,-13.5,14,-9,18,y+3.6,y+3.9,.3,[236,200,40],2);bl.push([-13.9,-13.1,13.6,14.4]);
+    // бак (полубак): поднятая палуба с брашпилями и фок-мачтой
+    const BK=[120,124,126],bf=blkOf(FC);
+    gq(B,[-wHW(126.5),y+2.8,126.5],[wHW(126.5),y+2.8,126.5],[wHW(126.5),y,126.5],[-wHW(126.5),y,126.5],[0,0,-1],[226,228,224],2);
+    for(let z=126.5;z<150.8;z+=1){const z1=Math.min(150.8,z+1),a=wHW(z),b=wHW(z1);gq(B,[-a,FC,z],[a,FC,z],[b,FC,z1],[-b,FC,z1],[0,1,0],BK,11);}
+    edge(126.5,150.8,FC);
+    for(let x=-15;x<=15;x+=1.6){if(Math.abs(x)<1)continue;bx(B,x-.03,x+.03,FC,FC+1.1,126.47,126.53,RC);}bx(B,-15.5,-1,FC+1.05,FC+1.12,126.47,126.53,RC);bx(B,1,15.5,FC+1.05,FC+1.12,126.47,126.53,RC);
+    bx(B,-15.5,-1,FC+.55,FC+.6,126.47,126.53,RC);bx(B,1,15.5,FC+.55,FC+.6,126.47,126.53,RC);
+    [-1,1].forEach(q=>{const x=q*4;bx(B,x-1.4,x+1.4,FC,FC+.9,133,136,[60,90,120],2);cyl(B,x,134.5,FC+.9,FC+1.4,.8,[40,42,46],2,20);
+      obx(B,x,136,q*2.6,145.5,FC+.02,FC+.12,.28,[40,40,44],0);cyl(B,q*2.4,146,FC,FC+.4,.35,[50,52,56],2,14);bf.push([x-1.5,x+1.5,132.9,136.1]);});
+    cyl(B,0,142,FC,FC+9,.18,[236,236,232],2,14);cyl(B,0,142,FC+9,FC+9.3,.2,[250,250,250],6,10);bx(B,-1.5,1.5,FC+6.5,FC+6.6,141.9,142.1,[236,236,232],2);bf.push([-.3,.3,141.7,142.3]);
+    cyl(B,0,139.5,FC+1.8,FC+2.2,.18,[200,160,60],2,14);bx(B,-.05,.05,FC,FC+1.8,139.45,139.55,[60,60,64]);
+  }
+
 }
 function wAftDeck(B){
   const Z0=-8,Z1=-17,DK=[118,124,126],R=[238,238,240];
@@ -4636,7 +4755,7 @@ function wheelGeo(deg){
 }
 function wBuildGlass(){
   const B=[],g=[160,200,230];
-  fq(B,'-z',8.97,-12,12,WSILL,WHEAD,[160,200,230],9);fq(B,'-z',9.0,-12,12,WCY+1.0,WCY+2.1,[160,200,230],9);
+  fq(B,'-z',8.97,-12,12,WSILL,WHEAD,[160,200,230],9);fq(B,'-z',9.0,-12,12,WCY+1.0,WCY+2.1,[160,200,230],9);fq(B,'-z',9.0,-12,12,-5.6+1.0,-5.6+2.1,[160,200,230],9);
   [-1,1].forEach(s=>[[3.1,4.9],[5.1,6.9],[7.1,8.9]].forEach(p=>wWin(B,s>0?'-x':'+x',s*11.97,p[0],p[1],true)));
   return B;
 }
@@ -4702,7 +4821,7 @@ void main(){
    SP+=vec3(.15,.55,.35)*max(dot(N,normalize(d0)),0.)/(1.+3.5*dot(d0,d0));
    SP+=vec3(.5,.6,.7)*max(dot(N,normalize(d1)),0.)/(1.+3.5*dot(d1,d1));
    SP+=vec3(.9,.8,.5)*max(dot(N,normalize(d2)),0.)/(1.+4.*dot(d2,d2));}
-  for(int i=0;i<8;i++){vec3 d=uL[i]-vec3(0.,vP.y<-.3?2.85:0.,0.)-vP;float r2=dot(d,d);vec3 l=normalize(d);float att=1./(1.+.11*r2);
+  for(int i=0;i<8;i++){float lvS=vP.y<-.25?ceil((-vP.y-.25)/2.8)*2.8+.05:0.;vec3 d=uL[i]-vec3(0.,lvS,0.)-vP;float r2=dot(d,d);vec3 l=normalize(d);float att=1./(1.+.11*r2);
     L+=vec3(1.,.97,.9)*max(dot(N,l),0.)*att;
     if(spec>0.){vec3 R=reflect(-Vv,N);S+=vec3(1.,.96,.9)*pow(max(dot(R,l),0.),shin)*att*spec*2.6;}}
   if(spec>0.){vec3 R0=reflect(-Vv,N);float fr=.04+.9*pow(1.-max(dot(N,Vv),0.),5.);
@@ -4826,19 +4945,24 @@ function wAvatar(W){
 
 /* ---------- состояние ходьбы и столкновения ---------- */
 let _wCur=null,_wEnter=null;
+function wLv(fy){let b=WLV[0],d=1e9;for(const y of WLV){const e=Math.abs(fy-y);if(e<d){d=e;b=y;}}return b;}
+function wHit(L,x,z,r){for(let i=0;i<L.length;i++){const b=L[i];if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return true;}return false;}
 function wOk(x,z,r){
-  const ax=Math.abs(x),cur=_wCur,fy=cur?cur.fy:0,lvl=fy>1.4?1:fy<-1.4?-1:0;
+  const ax=Math.abs(x),cur=_wCur,fy=cur?cur.fy:0,lv=wLv(fy);
   if(cur&&cur.st!=null){const st=WSTS[cur.st];if(stIn(st,x,z))return true;
     const y=stY(st,cur.z);if(Math.abs(y-st.yt)>.06&&Math.abs(y-st.yb)>.06)return false;}
   for(let i=0;i<WSTS.length;i++){const st=WSTS[i];if(!stIn(st,x,z))continue;
     if((Math.abs(fy-st.yt)<.5&&Math.abs(z-st.zt)<.6)||(Math.abs(fy-st.yb)<.5&&Math.abs(z-st.zb)<.6)){_wEnter=i;return true;}}
-  if(lvl===1){if(!(x>=-12+r&&x<=12-r&&z>=-7.95&&z<=9-r))return false;
-    for(let i=0;i<_wBlkR.length;i++){const b=_wBlkR[i];if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return false;}return true;}
-  if(lvl===-1){if(!(x>=-16+r&&x<=16-r&&z>=-20+r&&z<=12-r))return false;
-    let ok=false;if(ax<=12-r&&z>=-8+r&&z<=9-r)ok=true;else if(ax>=12+r||z<=-8-r||z>=9+r)ok=true;
-    else if(ax>=11&&ax<=13&&z>=.6+r&&z<=1.8-r)ok=true;else if(x>=8.2+r&&x<=10.2-r&&z>=-9&&z<=-7)ok=true;
-    if(!ok)return false;
-    for(let i=0;i<_wBlkC.length;i++){const b=_wBlkC[i];if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return false;}return true;}
+  if(lv>2){if(!(x>=-12+r&&x<=12-r&&z>=-7.95&&z<=9-r))return false;return !wHit(_wBlkR,x,z,r);}
+  if(lv<-16){if(!(z>=-32+r&&z<=126.5-r&&ax<=wHW(z)-r-.1))return false;
+    if(!(ax>=12+r||z<=-8-r||z>=9+r))return false;return !wHit(blkOf(lv),x,z,r);}
+  if(Math.abs(lv+14)<.01&&z>100){if(!(z>=126.75&&z<=150.5-r&&ax<=wHW(z)-r-.1))return false;return !wHit(blkOf(lv),x,z,r);}
+  if(lv<-1){if(!(x>=-16+r&&x<=16-r&&z>=-20+r&&z<=12-r)){
+return false;}
+    const hall=lv>-6;let ok=false;
+    if(ax>=12+r||z<=-8-r||z>=9+r)ok=true;
+    else if(hall){if(ax<=12-r&&z>=-8+r&&z<=9-r)ok=true;else if(ax>=11&&ax<=13&&z>=.6+r&&z<=1.8-r)ok=true;else if(x>=8.2+r&&x<=10.2-r&&z>=-9&&z<=-7)ok=true;}
+    if(!ok)return false;return !wHit(blkOf(lv),x,z,r);}
   let ok=false;
   if(x>=-12+r&&x<=12-r&&z>=-8+r&&z<=9-r)ok=true;
   else if(ax>=11&&ax<=12.5&&z>=.7&&z<=1.7)ok=true;
@@ -4847,8 +4971,7 @@ function wOk(x,z,r){
   else if(x>=8.3&&x<=10.1&&z>-8-r&&z<-8+r)ok=true;
   else if(ax<=12.1&&z>=9.05+r&&z<=10-r)ok=true;
   if(!ok)return false;
-  for(let i=0;i<_wBlk.length;i++){const b=_wBlk[i];if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return false;}
-  return true;
+  return !wHit(_wBlk,x,z,r);
 }
 function walkEnter(){
   if(!S||!wInit()){try{ev(S,'Режим ходьбы недоступен на этом устройстве (нет WebGL2).','warn');}catch(e){}return false;}
@@ -4903,8 +5026,8 @@ function walkStep(S,dt){
   const FY=W.fy||0;
   if(!W.third){W.camX=W.x;W.camY=FY+WEYE+(W.moving?0.022*Math.sin(W.phase*2):0);W.camZ=W.z;}
   else{const hx=W.x,hy=FY+1.55,hz=W.z,dxv=Math.sin(W.yaw)*cp,dyv=sp,dzv=Math.cos(W.yaw)*cp;let D=2.7;
-    for(;D>0.2;D-=0.15){const px=hx-dxv*D,pz=hz-dzv*D,py=hy-dyv*D;const top=FY>1.4?FY+5:2.6;if(py>FY+.25&&py<top&&wOk(px,pz,.12))break;}
-    W.camX=hx-dxv*D;W.camY=Math.max(FY+.25,Math.min(FY>1.4?FY+5:2.6,hy-dyv*D));W.camZ=hz-dzv*D;}
+    for(;D>0.2;D-=0.15){const px=hx-dxv*D,pz=hz-dzv*D,py=hy-dyv*D;const top=FY+(FY>1.4?5:2.6);if(py>FY+.25&&py<top&&wOk(px,pz,.12))break;}
+    W.camX=hx-dxv*D;W.camY=Math.max(FY+.25,Math.min(FY+(FY>1.4?5:2.6),hy-dyv*D));W.camZ=hz-dzv*D;}
   let dg=W.yaw*180/Math.PI;dg=((dg+540)%360)-180;S.look=dg;
   // ближайший прибор перед игроком
   let nb=null,bd=1e9;
@@ -5191,7 +5314,7 @@ $('wingB').onclick=()=>{if(!S)return;const n=((S.wing||0)+2)%3-1;S.wing=n;$('win
 const VIEWN=['👁 Мостик','🎥 Со стороны','🛰 Сверху'];
 $('viewB').onclick=()=>{if(!S)return;if(S.walk&&S.wk){S.wk.third=!S.wk.third;S.wk.face=S.wk.yaw;$('viewB').textContent=S.wk.third?'👤 Со стороны':'👁 От лица';$('wView').textContent=S.wk.third?'👁':'👤';return;}S.view3=((S.view3||0)+1)%3;S.look=0;S.zoom=1;$('zoomB').classList.remove('on');$('viewB').textContent=VIEWN[S.view3];$('viewB').classList.toggle('on',S.view3>0);};
 $('walkB').onclick=()=>{if(!S)return;if(S.walk){walkExit();$('walkB').textContent='🚶 Ходить';$('walkB').classList.remove('on');$('viewB').textContent=VIEWN[0];$('viewB').classList.remove('on');}
-  else if(walkEnter()){const fine=matchMedia('(pointer:fine)').matches;$('walkHint').textContent='[v32] '+(fine?'Мышь: просто двигайте, камера поворачивается. W A S D: ходьба, Shift: бег, E: использовать прибор, V: вид, Esc: отпустить мышь (ещё раз Esc: выход)':'Идите джойстиком слева, смотрите: пальцем по экрану');if(fine){try{$('vis').requestPointerLock();}catch(e){}}$('walkB').textContent='🚶 Выйти';$('walkB').classList.add('on');$('viewB').textContent='👁 От лица';$('wView').textContent='👤';}};
+  else if(walkEnter()){const fine=matchMedia('(pointer:fine)').matches;$('walkHint').textContent='[v34] '+(fine?'Мышь: просто двигайте, камера поворачивается. W A S D: ходьба, Shift: бег, E: использовать прибор, V: вид, Esc: отпустить мышь (ещё раз Esc: выход)':'Идите джойстиком слева, смотрите: пальцем по экрану');if(fine){try{$('vis').requestPointerLock();}catch(e){}}$('walkB').textContent='🚶 Выйти';$('walkB').classList.add('on');$('viewB').textContent='👁 От лица';$('wView').textContent='👤';}};
 $('wExit').onclick=()=>$('walkB').click();$('wUse').onclick=()=>walkUse();
 (function(){const hold=(id,k)=>{const b=$(id);if(!b)return;const on=e=>{if(S&&S.wk&&S.wk.steer){S.wk.keys[k]=true;}e.preventDefault();},off=()=>{if(S&&S.wk)S.wk.keys[k]=false;};
  b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off));};hold('stL','a');hold('stR','d');hold('stM','sp');})();$('wkClose').onclick=()=>walkUse();
