@@ -4251,11 +4251,15 @@ function wBuildRoom(A){
     bx(B,x0-.02,x1+.02,.98,1.02,zf-.04,zf+.9,[170,200,194],2);
   };
   // центральный пульт
-  {const A=9.8,wd=.12;let i=0;
-   for(let x=-A;x<A-.01;x+=wd,i++){const zf=ZF(x+wd/2),zb=zf+1.55;
-    solid(B,x,x+wd,.14,.98,zf,zb,TEAL,2);
-    bx(B,x,x+wd,0,.14,zf-.02,zf+.02,(i>>1)%2?[232,238,228]:[22,26,24]);
-    bx(B,x,x+wd,.98,1.02,zf-.04,zb,[170,200,194],2);}}
+  {const A=9.8,wd=.1,DP=1.55;let i=0;
+   for(let x=-A;x<A-.01;x+=wd,i++){const x1=x+wd,za=ZF(x),zb=ZF(x1),dx=x1-x,dz=zb-za,l=Math.hypot(dx,dz),nn=[dz/l,0,-dx/l];
+    const nz=[-nn[0],0,-nn[2]];const N=(nn[2]<0)?nn:nz; // нормаль к оператору
+    gq(B,[x,.98,za],[x1,.98,zb],[x1,.14,zb],[x,.14,za],N,TEAL,2);
+    const e=.02,zc0=za+(-N[2])*0,tk=(i>>1)%2?[232,238,228]:[22,26,24];
+    gq(B,[x,.14,za],[x1,.14,zb],[x1,0,zb],[x,0,za],N,tk,0);
+    gq(B,[x,1.02,za+DP],[x1,1.02,zb+DP],[x1,1.02,zb],[x,1.02,za],[0,1,0],[170,200,194],2);
+    _wBlk.push([x,x1,Math.min(za,zb),Math.max(za,zb)+DP]);}
+   fq(B,'-x',-A,ZF(-A),ZF(-A)+DP,.14,.98,TEAL,2);fq(B,'+x',A,ZF(A),ZF(A)+DP,.14,.98,TEAL,2);}
   // экраны на центральном пульте: РЛС, пустой, конн-дисплей, ЭКНИС
   const scr=(x0,x1,y0,y1,z,uv,mat,bez)=>{ // монитор лежит под углом, низкий профиль
     const h=y1-y0,t=.9,c=Math.cos(t),sn=Math.sin(t),yb=1.03,n=[0,sn,-c],P=(x,hh,off)=>[x,yb+hh*c,z+hh*sn+(off||0)];
@@ -4449,17 +4453,27 @@ void main(){
   else if(m>=10.){base*=1.-.1*step(.96,fract(vP.x/.6))-.1*step(.96,fract(vP.z/.6));}
   if(m>=9.&&m<10.){float f=pow(1.-max(dot(N,Vv),0.),3.);vec3 rf=mix(vec3(.04,.07,.11),vec3(.85,.93,1.),f);float a=(mix(.04,.4,f))*(1.+(1.-uDay)*1.2);o=vec4(rf*a,a);return;}
   if(m<1.&&vP.y<1.1||m>=3.&&m<4.)base*=mix(.78,1.,smoothstep(0.,.45,vP.y));
+  float ao=1.;
+  {float dw=min(min(12.-abs(vP.x),vP.z+8.),9.-vP.z);
+   if(abs(N.y)>.7){ao*=1.-.34*exp(-max(dw,0.)*2.2);}
+   if(N.y>.7&&vP.y<.05){float zf=6.2-4.*(1.-sqrt(max(0.,1.-pow(vP.x/9.8,2.))));float d=zf-vP.z;if(abs(vP.x)<9.9&&d>-.15)ao*=1.-.42*exp(-max(d,0.)*3.0);}
+   if(abs(N.y)<.3){ao*=mix(.8,1.,smoothstep(0.,.35,vP.y))*mix(.82,1.,smoothstep(0.,.35,2.7-vP.y));float c=min(12.-abs(vP.x),9.-vP.z);ao*=1.-.2*exp(-max(c,0.)*3.);}}
   vec3 L=vec3(0.),S=vec3(0.);
   for(int i=0;i<8;i++){vec3 d=uL[i]-vP;float r2=dot(d,d);vec3 l=normalize(d);float att=1./(1.+.11*r2);
     L+=vec3(1.,.97,.9)*max(dot(N,l),0.)*att;
     if(spec>0.){vec3 R=reflect(-Vv,N);S+=vec3(1.,.96,.9)*pow(max(dot(R,l),0.),shin)*att*spec*2.6;}}
+  if(spec>0.){vec3 R0=reflect(-Vv,N);float fr=.04+.9*pow(1.-max(dot(N,Vv),0.),5.);
+    float win=smoothstep(.12,.45,R0.z)*smoothstep(-.15,.15,R0.y)*smoothstep(1.,.4,R0.y);
+    vec3 sky=mix(vec3(.05,.07,.1),vec3(.62,.74,.9),uDay)*(.7+.6*smoothstep(-.1,.4,R0.y));
+    S+=sky*win*fr*spec*(m>=1.&&m<2.?2.2:1.3);}
   float dl=max(dot(N,normalize(vec3(0.,.35,1.))),0.)*exp(-max(0.,9.-vP.z)*.1)*uDay;
   vec3 amb=mix(vec3(.2,.22,.26),vec3(.46,.5,.56),uDay);
-  vec3 col=base*(amb+L*mix(.9,.55,uDay)+vec3(1.,.98,.94)*dl*.7)+S;
+  vec3 col=base*(amb*ao+L*mix(.9,.55,uDay)*(.55+.45*ao)+vec3(1.,.98,.94)*dl*.7*(.6+.4*ao))+S*ao;
   if(m>=5.&&m<6.)col=base*1.12;
   if(m>=8.&&m<9.)col=base*(.42+.7*(1.-uDay*.2))+base*(L*.25);
   if(m>=6.&&m<7.)col=vC*1.45;
-  col=col/(1.+.16*col)*1.14;
+  col*=.72;col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);col=pow(col,vec3(.92));
+  col+=(hs(gl_FragCoord.xy)-.5)/200.;
   o=vec4(col,1.);
 }`;
 
@@ -4554,7 +4568,7 @@ function walkEnter(){
 function walkExit(){
   try{if(S&&S.wk&&S.wk.panel)walkUse();}catch(e){}if(!S)return;try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}S.walk=false;S.wk=null;S.look=0;document.body.classList.remove('walking','walkfull');const sc=$('vis').parentNode;sc.classList.remove('full');if(_wg){_wg.clearColor(0,0,0,0);_wg.clear(_wg.COLOR_BUFFER_BIT);}}
 function walkKey(e,down){
-  const W=S&&S.wk;if(!W)return false;const k=e.key.toLowerCase();
+  const W=S&&S.wk;if(!W)return false;let k=e.key.toLowerCase();if(e.code&&/^Key[A-Z]$/.test(e.code))k=e.code.slice(3).toLowerCase();else if(e.code==='Space')k=' ';
   if(W.panel){if(down&&(k==='e'||k==='escape')&&!(k==='e'&&document.activeElement&&document.activeElement.tagName==='INPUT')){walkUse();return true;}return false;}
   if(W.steer){if(down&&(k==='e'||k==='escape')){walkSteer(false);return true;}
     if(k==='a'||k==='d'){W.keys[k]=down;return true;}if(k===' '){W.keys.sp=down;return true;}if(k==='z'||k==='c'){W.keys[k]=down;return true;}
@@ -4882,7 +4896,7 @@ $('wingB').onclick=()=>{if(!S)return;const n=((S.wing||0)+2)%3-1;S.wing=n;$('win
 const VIEWN=['👁 Мостик','🎥 Со стороны','🛰 Сверху'];
 $('viewB').onclick=()=>{if(!S)return;if(S.walk&&S.wk){S.wk.third=!S.wk.third;S.wk.face=S.wk.yaw;$('viewB').textContent=S.wk.third?'👤 Со стороны':'👁 От лица';$('wView').textContent=S.wk.third?'👁':'👤';return;}S.view3=((S.view3||0)+1)%3;S.look=0;S.zoom=1;$('zoomB').classList.remove('on');$('viewB').textContent=VIEWN[S.view3];$('viewB').classList.toggle('on',S.view3>0);};
 $('walkB').onclick=()=>{if(!S)return;if(S.walk){walkExit();$('walkB').textContent='🚶 Ходить';$('walkB').classList.remove('on');$('viewB').textContent=VIEWN[0];$('viewB').classList.remove('on');}
-  else if(walkEnter()){const fine=matchMedia('(pointer:fine)').matches;$('walkHint').textContent=fine?'Мышь: просто двигайте, камера поворачивается. W A S D: ходьба, Shift: бег, E: использовать прибор, V: вид, Esc: отпустить мышь (ещё раз Esc: выход)':'Идите джойстиком слева, смотрите: пальцем по экрану';if(fine){try{$('vis').requestPointerLock();}catch(e){}}$('walkB').textContent='🚶 Выйти';$('walkB').classList.add('on');$('viewB').textContent='👁 От лица';$('wView').textContent='👤';}};
+  else if(walkEnter()){const fine=matchMedia('(pointer:fine)').matches;$('walkHint').textContent='[v21] '+(fine?'Мышь: просто двигайте, камера поворачивается. W A S D: ходьба, Shift: бег, E: использовать прибор, V: вид, Esc: отпустить мышь (ещё раз Esc: выход)':'Идите джойстиком слева, смотрите: пальцем по экрану');if(fine){try{$('vis').requestPointerLock();}catch(e){}}$('walkB').textContent='🚶 Выйти';$('walkB').classList.add('on');$('viewB').textContent='👁 От лица';$('wView').textContent='👤';}};
 $('wExit').onclick=()=>$('walkB').click();$('wUse').onclick=()=>walkUse();
 (function(){const hold=(id,k)=>{const b=$(id);if(!b)return;const on=e=>{if(S&&S.wk&&S.wk.steer){S.wk.keys[k]=true;}e.preventDefault();},off=()=>{if(S&&S.wk)S.wk.keys[k]=false;};
  b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off));};hold('stL','a');hold('stR','d');hold('stM','sp');})();$('wkClose').onclick=()=>walkUse();
