@@ -143,10 +143,15 @@ details.lvl .card{padding:9px 11px}
 }
 @media(min-width:900px){#rdDual.both{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rdDual.both #radar2w{margin-top:0!important}}
 #vis.aa{filter:blur(.35px)}
+body.walking .pane:not(#pW):not(.wkov){display:none!important}body.walking .tabs{display:none!important}
+body.walking .pane.wkov{display:block!important;position:fixed;inset:0;z-index:70;background:#06101a;overflow:auto;padding:12px 12px 90px}
+#wkClose{position:fixed;top:8px;right:8px;z-index:80;display:none;min-height:44px}body.wkpanel #wkClose{display:block}
+#wUse{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:4;display:none;min-height:46px;padding:6px 18px;border-radius:12px;background:rgba(63,182,232,.95);color:#04202f;border:0;font:800 1rem system-ui}
 #fpsC{position:fixed;left:6px;top:6px;z-index:50;background:rgba(0,0,0,.62);color:#7dffb0;font:700 11px ui-monospace,Menlo,Consolas,monospace;padding:3px 7px;border-radius:6px;pointer-events:none;display:none}
 </style>
 </head>
 <body>
+<button class="btn" id="wkClose">✕ Отойти (E)</button>
 <div class="wrap">
 
 <div id="menu">
@@ -177,7 +182,7 @@ details.lvl .card{padding:9px 11px}
   <div class="tabs" id="tabs"><button data-p="pW" class="on">Окно</button><button data-p="pR">РЛС</button><button data-p="pE">Карта</button><button data-p="pT">Цели</button></div>
   <div class="panes">
     <div class="pane on" id="pW">
-      <div class="screen"><canvas id="vis" width="1280" height="860" aria-label="Вид с мостика"></canvas><canvas id="walkC" width="1280" height="860" aria-hidden="true"></canvas><div id="walkJ" class="wj"><div id="walkK" class="wkn"></div></div><div id="walkOv" class="wov"><button class="btn sm" id="wFull" title="На весь экран">⛶</button><button class="btn sm" id="wView" title="Вид от 1-го/3-го лица">👤</button><button class="btn sm" id="wExit" title="Выйти из режима">✕</button></div><button class="btn sm fsx" id="fsX" title="Свернуть">✕ Свернуть</button><div id="walkHint" class="whint">Идите джойстиком слева, смотрите — пальцем по экрану</div></div>
+      <div class="screen"><canvas id="vis" width="1280" height="860" aria-label="Вид с мостика"></canvas><canvas id="walkC" width="1280" height="860" aria-hidden="true"></canvas><div id="walkJ" class="wj"><div id="walkK" class="wkn"></div></div><div id="walkOv" class="wov"><button class="btn" id="wUse">E</button><button class="btn sm" id="wFull" title="На весь экран">⛶</button><button class="btn sm" id="wView" title="Вид от 1-го/3-го лица">👤</button><button class="btn sm" id="wExit" title="Выйти из режима">✕</button></div><button class="btn sm fsx" id="fsX" title="Свернуть">✕ Свернуть</button><div id="walkHint" class="whint">Идите джойстиком слева, смотрите — пальцем по экрану</div></div>
       <div class="ctl main"><button class="btn ghost sm" id="lkL">◀</button><button class="btn ghost sm" id="look0">прямо</button><button class="btn ghost sm" id="lkR">▶</button>
         <button class="btn ghost sm" id="viewB">👁 Мостик</button><button class="btn ghost sm" id="walkB">🚶 Ходить</button><button class="btn ghost sm" id="bigB">⛶ Большой экран</button><button class="btn ghost sm" id="zoomB">Бинокль</button><button class="btn ghost sm" id="vhfB">📻 УКВ</button><button class="btn ghost sm" id="ancB">⚓ Якорь</button><span id="lookv" style="margin-left:auto">0°</span></div>
       <details class="more" id="manP" open><summary>🎛 Штурвал и гирокомпас</summary>
@@ -4131,6 +4136,7 @@ function wAtlasA(){
   R('posterR',130,180,(c,w,h)=>{rect(c,'#f8f6f4',0,0,w,h);rect(c,'#c4202a',0,0,w,32);tx(c,'Man Overboard',w/2,22,13,'#fff','center','bold');for(let i=0;i<4;i++)rect(c,'#ccc',10+(i%2)*60,44+((i/2)|0)*66,54,58);});
   R('posterO',150,200,(c,w,h)=>{rect(c,'#f8f6f4',0,0,w,h);rect(c,'#e87a28',0,0,w,34);tx(c,'Mooring',w/2,24,18,'#222','center','bold');for(let i=0;i<6;i++)rect(c,'#d8d8d8',10+(i%2)*68,46+((i/2)|0)*50,58,44);});
   R('clockw',200,200,(c,w,h)=>{rect(c,'#d86a30',0,0,w,h);rect(c,'#c85a20',10,10,w-20,h-20);c.fillStyle='#f4f2e8';c.beginPath();c.arc(100,100,80,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=3;for(let i=0;i<12;i++){const a=i/12*6.283;c.beginPath();c.moveTo(100+Math.cos(a)*66,100+Math.sin(a)*66);c.lineTo(100+Math.cos(a)*76,100+Math.sin(a)*76);c.stroke();}c.lineWidth=5;c.beginPath();c.moveTo(100,100);c.lineTo(100,48);c.moveTo(100,100);c.lineTo(138,112);c.stroke();});
+  R('pf',240,300,(c,w,h)=>{rect(c,'#fafafa',0,0,w,h);c.fillStyle='#0a0a0a';c.textAlign='center';c.font='bold 66px Arial Black,Arial,sans-serif';c.fillText('Pink',w/2,110);c.fillText('Floyd',w/2,190);});
   R('lalizas',260,360,(c,w,h)=>{rect(c,'#d8dadc',0,0,w,h);tx(c,'INTERNATIONAL',w/2,40,26,'#d02a2a','center','bold');tx(c,'SIGNALING  FLAGS',w/2,70,24,'#d02a2a','center','bold');rect(c,'#fff',14,84,232,230);for(let r=0;r<5;r++)for(let q=0;q<7;q++){const k=(r*7+q)*5;rect(c,['#d33','#27a','#eb3','#eee','#111','#3a6'][k%6],20+q*32,92+r*44,26,34);if(k%3===0)rect(c,['#eee','#d33','#27a'][(k/3)%3|0],20+q*32,92+r*44,13,34);}});
   return {cv:cv,T:T};
 }
@@ -4210,14 +4216,12 @@ function wBuildRoom(A){
   };
   // центральный пульт
   conGeo(-3.3,3.3,6.0,8.0);
-  sq(B,-3.3,3.3,1.02,6.9,1.65,7.9,TEAL,2);
-  solid(B,-3.3,3.3,1.02,1.4,6.9,8.0,TEAL,2,true);
   // экраны на центральном пульте: РЛС, пустой, конн-дисплей, ЭКНИС
   const scr=(x0,x1,y0,y1,z,uv,mat,bez)=>{bx(B,x0-.06,x1+.06,y0-.06,y1+.06,z,z+.12,[16,18,20]);bx(B,(x0+x1)/2-.05,(x0+x1)/2+.05,y0-.4,y0-.06,z+.02,z+.1,[20,22,24]);fq(B,'-z',z-.006,x0-(bez?.05:0),x1+(bez?.05:0),y0-(bez?.05:0),y1+(bez?.05:0),[18,20,22],0);fq(B,'-z',z-.012,x0,x1,y0,y1,[255,255,255],mat,uv);};
   const LA=(k)=>{const t=WLT[k];return t;};
-  scr(-3.05,-1.45,1.5,2.15,7.75,LA('radar'),5,1);scr(1.45,3.05,1.5,2.15,7.75,LA('ecdis'),5,1);
-  fq(B,'-z',7.74,-1.3,1.3,1.5,2.15,[10,12,14],0);fq(B,'-z',7.736,-1.2,1.2,1.55,2.1,[16,18,20],0);
-  scr(-1.2,-.1,.12+1.02,.12+1.3,7.1,LA('conn'),5,1);scr(.1,1.2,1.14,1.42,7.1,LA('eng'),5,1);
+  scr(-2.9,-1.9,1.1,1.65,7.55,LA('radar'),5,1);scr(1.45,3.05,1.1,1.62,7.55,LA('ecdis'),5,1);
+  fq(B,'-z',7.54,-1.3,1.3,1.1,1.62,[10,12,14],0);fq(B,'-z',7.536,-1.2,1.2,1.15,1.58,[16,18,20],0);
+  scr(-1.2,-.1,1.1,1.4,7.1,LA('conn'),5,1);scr(.1,1.2,1.1,1.4,7.1,LA('eng'),5,1);
   // рулевая колонка с оранжевым циферблатом и телеграф
   solid(B,-.55,.55,0,1.1,5.2,5.95,[170,200,196],2);fq(B,'-z',5.195,-.5,.5,.55,1.05,[255,255,255],8,T.wheel);
   sq(B,-.55,.55,1.1,5.2,1.15,5.95,[160,190,186],2);
@@ -4226,13 +4230,13 @@ function wBuildRoom(A){
   fq(B,'-z',6.99,-3.3,-1.4,1.03,1.2,[255,255,255],8,T.knobs);
   sq(B,-.6,.6,1.03,6.2,1.04,6.7,[255,255,255],8,T.keys);
   // порт-консоль
-  conGeo(-9.8,-3.7,6.4,8.2);sq(B,-9.8,-3.7,1.02,7.1,1.6,8.1,TEAL,2);
-  scr(-9.4,-7.9,1.5,2.15,8.05,LA('ecdis'),5,1);scr(-7.6,-6.1,1.5,2.15,8.05,LA('radar'),5,1);scr(-5.8,-4.3,1.5,2.15,8.05,LA('ecdis'),5,1);
+  conGeo(-9.8,-3.7,6.4,8.2);
+  scr(-9.4,-7.9,1.1,1.62,7.9,LA('ecdis'),5,1);scr(-7.3,-6.3,1.1,1.65,7.9,LA('radar'),5,1);scr(-5.8,-4.3,1.1,1.62,7.9,LA('ecdis'),5,1);
   sq(B,-9.5,-5.5,1.02,6.5,1.06,7.0,[255,255,255],8,T.knobs);sq(B,-5.2,-4.0,1.02,6.5,1.06,6.9,[255,255,255],8,T.keys);
   // стбд-консоль
-  conGeo(3.7,9.8,6.4,8.2);sq(B,3.7,9.8,1.02,7.1,1.6,8.1,TEAL,2);
-  fq(B,'-z',8.04,3.9,5.3,1.5,2.35,[255,255,255],8,T.switches);
-  scr(5.7,7.9,1.5,2.3,8.05,[...T.engmon],8,1);fq(B,'-z',8.04,8.0,8.8,1.5,2.3,[255,255,255],8,T.vdr);fq(B,'-z',8.04,8.9,9.7,1.5,2.4,[255,255,255],8,T.manob);
+  conGeo(3.7,9.8,6.4,8.2);
+  fq(B,'-z',7.9,3.9,5.3,1.05,1.75,[255,255,255],8,T.switches);
+  scr(5.7,7.9,1.1,1.7,7.9,[...T.engmon],8,1);fq(B,'-z',7.9,8.0,8.8,1.05,1.75,[255,255,255],8,T.vdr);fq(B,'-z',7.9,8.9,9.7,1.05,1.85,[255,255,255],8,T.manob);
   sq(B,3.9,5.5,1.02,6.5,1.1,7.0,[255,255,255],8,T.navlight);
   [[6.0,.5],[7.0,.6]].forEach(p=>{fq(B,'-z',6.5,p[0],p[0]+.35,1.03,1.28,[255,255,255],8,T.alarm);});
   bx(B,7.9,8.12,1.02,1.22,6.4,6.65,[20,22,24]);bx(B,8.15,8.37,1.02,1.22,6.4,6.65,[20,22,24]); // бинокль
@@ -4380,7 +4384,7 @@ function wInit(){
     gl.bindAttribLocation(p,0,'aP');gl.bindAttribLocation(p,1,'aN');gl.bindAttribLocation(p,2,'aUV');gl.bindAttribLocation(p,3,'aC');gl.bindAttribLocation(p,4,'aM');
     gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);
     _wP=p;['uCam','uTr','uK','uL','uDay','uT0','uT1'].forEach(n=>_wU[n]=gl.getUniformLocation(p,n));
-    const A=wAtlasA();
+    const A=wAtlasA();_wAT=A.T;
     _wT0=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,_wT0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,A.cv);gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     _wLive=wLiveInit();_wT1=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,_wT1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,_wLive.cv);
@@ -4403,6 +4407,7 @@ function wAttrib(gl,buf){
 }
 
 /* ---------- персонаж-штурман ---------- */
+let _wAT=null;
 function wAvatar(W){
   const out=[],ph=W.phase,mv=W.moving?1:0,sw=Math.sin(ph)*0.7*mv,yaw=W.face;
   const part=(piv,ang,cx,cy,cz,sx,sy,sz,col)=>{
@@ -4420,8 +4425,13 @@ function wAvatar(W){
   [[-1,sw],[1,-sw]].forEach(([s,a])=>{
     part([.93,0],a,s*.1,.46,0,.16,.9,.19,NAVY);part([.93,0],a,s*.1,.04,.06,.17,.09,.3,BLK2);
     part([1.42,0],-a*1.1,s*.29,1.18,0,.1,.3,.11,SHIRT);part([1.42,0],-a*1.1,s*.29,.9,0,.085,.3,.095,SKIN);});
-  part([0,0],0,0,1.2,0,.46,.6,.24,SHIRT);part([0,0],0,0,.94,0,.47,.05,.25,BLK2);
-  [-1,1].forEach(s=>part([0,0],0,s*.2,1.51,0,.1,.03,.2,[34,38,52]));[-1,1].forEach(s=>part([0,0],0,s*.2,1.53,0,.09,.012,.05,GOLD));
+  part([0,0],0,0,1.2,0,.46,.6,.24,[250,250,250]);
+  if(_wAT&&_wAT.pf){const t=_wAT.pf,cw=Math.cos(yaw),sw2=Math.sin(yaw);
+    const qd=(lz,front)=>{const hw=.2,y0=1.02,y1=1.4,pt=(lx,ly)=>[W.x+lx*cw+lz*sw2,ly,W.z-lx*sw2+lz*cw];
+      const A=pt(front?hw:-hw,y1),Bq=pt(front?-hw:hw,y1),C=pt(front?-hw:hw,y0),D=pt(front?hw:-hw,y0),n=front?[sw2,0,cw]:[-sw2,0,-cw];
+      [[A,t[0],t[1]],[Bq,t[2],t[1]],[C,t[2],t[3]],[A,t[0],t[1]],[C,t[2],t[3]],[D,t[0],t[3]]].forEach(v=>out.push(v[0][0],v[0][1],v[0][2],n[0],n[1],n[2],v[1],v[2],1,1,1,4));};
+    qd(.1215,true);qd(-.1215,false);}part([0,0],0,0,.94,0,.47,.05,.25,BLK2);
+  [-1,1].forEach(s=>part([0,0],0,s*.2,1.51,0,.1,.03,.2,[34,38,52]));[-1,1].forEach(s=>{for(let k=0;k<4;k++)part([0,0],0,s*.2,1.53,-.075+k*.05,.09,.012,.026,GOLD);});
   part([0,0],0,0,1.56,0,.1,.08,.1,SKIN);part([0,0],0,0,1.69,.01,.2,.24,.22,SKIN);
   [-1,1].forEach(q=>{part([0,0],0,q*.05,1.71,.116,.035,.025,.01,[30,26,26]);part([0,0],0,q*.05,1.745,.116,.05,.008,.01,[70,48,36]);});
   part([0,0],0,0,1.67,.12,.03,.05,.02,[196,152,122]);part([0,0],0,0,1.625,.116,.07,.01,.01,[150,86,80]);
@@ -4448,17 +4458,20 @@ function walkEnter(){
   S.look=0;document.body.classList.add('walking');
   return true;
 }
-function walkExit(){if(!S)return;try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}S.walk=false;S.wk=null;S.look=0;document.body.classList.remove('walking','walkfull');const sc=$('vis').parentNode;sc.classList.remove('full');if(_wg){_wg.clearColor(0,0,0,0);_wg.clear(_wg.COLOR_BUFFER_BIT);}}
+function walkExit(){
+  try{if(S&&S.wk&&S.wk.panel)walkUse();}catch(e){}if(!S)return;try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}S.walk=false;S.wk=null;S.look=0;document.body.classList.remove('walking','walkfull');const sc=$('vis').parentNode;sc.classList.remove('full');if(_wg){_wg.clearColor(0,0,0,0);_wg.clear(_wg.COLOR_BUFFER_BIT);}}
 function walkKey(e,down){
   const W=S&&S.wk;if(!W)return false;const k=e.key.toLowerCase();
-  if('wasdqe'.indexOf(k)>=0&&k.length===1){W.keys[k]=down;return true;}
+  if(W.panel){if(down&&(k==='e'||k==='escape')){walkUse();return true;}return false;}
+  if(down&&k==='e'){walkUse();return true;}
+  if('wasdzc'.indexOf(k)>=0&&k.length===1){W.keys[k]=down;return true;}
   if(k==='shift'){W.keys.shift=down;return false;}
   if(down&&k==='escape'){$('walkB').click();return true;}
   return false;
 }
 function walkStep(S,dt){
   const W=S.wk;if(!W)return;const K=W.keys;
-  W.yaw+=((K.e?1:0)-(K.q?1:0))*1.7*dt;
+  W.yaw+=((K.c?1:0)-(K.z?1:0))*1.7*dt;
   let fwd=(K.w?1:0)-(K.s?1:0)+W.jy,str=(K.d?1:0)-(K.a?1:0)+W.jx;
   const mag=Math.hypot(fwd,str);if(mag>1){fwd/=mag;str/=mag;}
   const run=K.shift||mag>0.92,spd=(run?2.7:1.35)*Math.min(1,mag);
@@ -4476,6 +4489,31 @@ function walkStep(S,dt){
     for(;D>0.2;D-=0.15){const px=hx-dxv*D,pz=hz-dzv*D,py=hy-dyv*D;if(py>0.25&&py<2.6&&wOk(px,pz,.12))break;}
     W.camX=hx-dxv*D;W.camY=Math.max(.25,Math.min(2.6,hy-dyv*D));W.camZ=hz-dzv*D;}
   let dg=W.yaw*180/Math.PI;dg=((dg+540)%360)-180;S.look=dg;
+  // ближайший прибор перед игроком
+  let nb=null,bd=1e9;
+  if(!W.panel)for(const I of WINST){const dx=I.x-W.x,dz=I.z-W.z,d=Math.hypot(dx,dz);if(d>I.r)continue;
+    let da=Math.atan2(dx,dz)-W.yaw;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));if(da>1.05)continue;const sc=d+2.4*da;if(sc>=bd)continue;nb=I;bd=sc;}
+  if(nb!==W.near){W.near=nb;const b=$('wUse');if(b){b.style.display=nb?'block':'none';if(nb)b.textContent='E · '+nb.name;}}
+}
+const WINST=[
+ {x:-2.4,z:7.55,r:3.0,name:'РЛС',pane:'pR'},{x:2.25,z:7.55,r:3.0,name:'Электронная карта',pane:'pE'},
+ {x:-.6,z:7.1,r:2.7,name:'Пульт управления',pane:'pW'},{x:.6,z:7.1,r:2.7,name:'Двигатель',pane:'pW'},
+ {x:0,z:5.55,r:2.2,name:'Штурвал',pane:'pW'},{x:1.57,z:5.6,r:2.2,name:'Телеграф',pane:'pW'},
+ {x:-8.65,z:7.9,r:3.0,name:'Карта (ЭКНИС)',pane:'pE'},{x:-6.8,z:7.9,r:3.0,name:'РЛС',pane:'pR'},{x:-5.05,z:7.9,r:3.0,name:'Карта (ЭКНИС)',pane:'pE'},
+ {x:6.8,z:7.9,r:3.0,name:'Цели и приборы',pane:'pT'},
+ {x:-4.7,z:-7.7,r:3.1,name:'Эхолот / карта',pane:'pE'},{x:-3.0,z:-7.7,r:2.9,name:'GPS / карта',pane:'pE'},{x:-6.85,z:-7.7,r:2.9,name:'Гирорегистратор',pane:'pT'}];
+function walkUse(){
+  const W=S&&S.wk;if(!W)return;
+  if(W.panel){const p=$(W.panel);if(p)p.classList.remove('on','wkov');if(W.panel!=='pW')document.body.classList.remove('wkpanel');
+    document.body.classList.remove('wkpanel');W.panel=null;W.keys={};return;}
+  if(!W.near)return;
+  const id=W.near.pane;
+  if(id==='pW'){const h=$('walkHint');if(h){h.textContent='Руль: ← →, телеграф: ↑ ↓ (или штурвал под экраном)';clearTimeout(W._ht);W._ht=setTimeout(()=>{if(h)h.textContent=matchMedia('(pointer:fine)').matches?'Мышь: двигайте — камера поворачивается. W A S D — ходьба, E — прибор, Esc — отпустить мышь':'Джойстик слева, смотрите пальцем по экрану';},4000);}
+    try{const w=$('wheelM');if(w&&!matchMedia('(pointer:fine)').matches)w.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}return;}
+W.panel=id;W.keys={};
+  try{document.exitPointerLock();}catch(e){}
+  const p=$(id);p.classList.add('on','wkov');document.body.classList.add('wkpanel');
+  const b=$('wUse');if(b)b.style.display='none';
 }
 /* ---------- кадр интерьера ---------- */
 function walkDraw(S,t){
@@ -4722,8 +4760,8 @@ $('wingB').onclick=()=>{if(!S)return;const n=((S.wing||0)+2)%3-1;S.wing=n;$('win
 const VIEWN=['👁 Мостик','🎥 Со стороны','🛰 Сверху'];
 $('viewB').onclick=()=>{if(!S)return;if(S.walk&&S.wk){S.wk.third=!S.wk.third;S.wk.face=S.wk.yaw;$('viewB').textContent=S.wk.third?'👤 Со стороны':'👁 От лица';$('wView').textContent=S.wk.third?'👁':'👤';return;}S.view3=((S.view3||0)+1)%3;S.look=0;S.zoom=1;$('zoomB').classList.remove('on');$('viewB').textContent=VIEWN[S.view3];$('viewB').classList.toggle('on',S.view3>0);};
 $('walkB').onclick=()=>{if(!S)return;if(S.walk){walkExit();$('walkB').textContent='🚶 Ходить';$('walkB').classList.remove('on');$('viewB').textContent=VIEWN[0];$('viewB').classList.remove('on');}
-  else if(walkEnter()){const fine=matchMedia('(pointer:fine)').matches;$('walkHint').textContent=fine?'Мышь: просто двигайте, камера поворачивается. W A S D: ходьба, Shift: бег, V: вид, Esc: отпустить мышь (ещё раз Esc: выход)':'Идите джойстиком слева, смотрите: пальцем по экрану';if(fine){try{$('vis').requestPointerLock();}catch(e){}}$('walkB').textContent='🚶 Выйти';$('walkB').classList.add('on');$('viewB').textContent='👁 От лица';$('wView').textContent='👤';}};
-$('wExit').onclick=()=>$('walkB').click();
+  else if(walkEnter()){const fine=matchMedia('(pointer:fine)').matches;$('walkHint').textContent=fine?'Мышь: просто двигайте, камера поворачивается. W A S D: ходьба, Shift: бег, E: использовать прибор, V: вид, Esc: отпустить мышь (ещё раз Esc: выход)':'Идите джойстиком слева, смотрите: пальцем по экрану';if(fine){try{$('vis').requestPointerLock();}catch(e){}}$('walkB').textContent='🚶 Выйти';$('walkB').classList.add('on');$('viewB').textContent='👁 От лица';$('wView').textContent='👤';}};
+$('wExit').onclick=()=>$('walkB').click();$('wUse').onclick=()=>walkUse();$('wkClose').onclick=()=>walkUse();
 document.addEventListener('mousemove',e=>{if(S&&S.walk&&S.wk&&document.pointerLockElement===$('vis')){S.wk.yaw+=e.movementX*0.0024;S.wk.pitch-=e.movementY*0.0024;}});
 $('vis').addEventListener('click',()=>{if(S&&S.walk&&matchMedia('(pointer:fine)').matches&&document.pointerLockElement!==$('vis')){try{$('vis').requestPointerLock();}catch(e){}}});
 $('wView').onclick=()=>$('viewB').click();
@@ -5221,7 +5259,7 @@ $('gFps').onclick=()=>{GFX.show=!GFX.show;saveGfx();gfxUI();};
 try{if(!localStorage.getItem('bridgesim-gfx')&&matchMedia('(pointer:fine)').matches&&innerWidth>=1100)GFX.q='ultra';}catch(e){}
 OWN_TYPE=GFX.ship==='tank'?'tank':'cont';try{applyDeck();}catch(e){}
 gfxUI();
-const shown=id=>{const c=$(id);return !!(c&&c.offsetParent!==null);};
+const shown=id=>{const c=$(id);return !!(c&&c.getClientRects().length>0);};
 function frame(now){
   requestAnimationFrame(frame);
   const cap=GFX.fps,minI=cap?1000/cap-2:0;
