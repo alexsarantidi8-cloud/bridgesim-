@@ -4189,7 +4189,7 @@ function wLiveUpdate(S){
 
 /* ---------- комната ---------- */
 const WDZ=-1.1;
-const ZF=x=>7.3-1.9*(1-Math.sqrt(Math.max(0,1-(x/9.8)*(x/9.8))));
+const ZF=x=>7.3-4.0*(1-Math.sqrt(Math.max(0,1-(x/9.8)*(x/9.8))));
 function wShiftZ(B,a,bl){for(let i=a;i<B.length;i+=12)B[i+2]+=WDZ;}
 function wBuildRoom(A){
   const B=[],T=A.T;_wBlk=[];
@@ -4558,7 +4558,7 @@ function walkKey(e,down){
   if(W.panel){if(down&&(k==='e'||k==='escape')&&!(k==='e'&&document.activeElement&&document.activeElement.tagName==='INPUT')){walkUse();return true;}return false;}
   if(W.steer){if(down&&(k==='e'||k==='escape')){walkSteer(false);return true;}
     if(k==='a'||k==='d'){W.keys[k]=down;return true;}if(k===' '){W.keys.sp=down;return true;}if(k==='z'||k==='c'){W.keys[k]=down;return true;}
-    if(k==='w'||k==='s')return true;return false;}
+    if(k==='w'||k==='s'){if(down){walkSteer(false);W.keys[k]=true;}return true;}return false;}
   if(down&&k==='e'){walkUse();return true;}
   if('wasdzc'.indexOf(k)>=0&&k.length===1){W.keys[k]=down;return true;}
   if(k==='shift'){W.keys.shift=down;return false;}
@@ -4568,6 +4568,7 @@ function walkKey(e,down){
 function walkStep(S,dt){
   const W=S.wk;if(!W)return;const K=W.keys;
   if(W.panel==='crs'&&!$('crs').classList.contains('on')){W.panel=null;W.keys={};document.body.classList.remove('wkpanel');}
+  if(W.steer&&Math.hypot(W.jx,W.jy)>.5)walkSteer(false);
   if(W.steer){
     const dr=(K.d?1:0)-(K.a?1:0);
     if(dr||K.sp){if(S.auto.on)S.auto.on=false;if(S.bt&&S.pc)S.pc.hold=null;
@@ -4603,12 +4604,12 @@ function walkStep(S,dt){
   if(nb!==W.near){W.near=nb;const b=$('wUse');if(b){b.style.display=nb?'block':'none';if(nb)b.textContent='E · '+nb.name;}}
 }
 const WINST=[
- {x:-2.0,z:7.9,r:3.6,name:'РЛС',pane:'pR'},{x:2.0,z:7.9,r:3.6,name:'Электронная карта',pane:'pE'},
- {x:0,z:7.95,r:3.6,name:'Автопилот',pane:'crs'},
+ {x:-2.0,z:ZF(-2)+.9,r:3.6,name:'РЛС',pane:'pR'},{x:2.0,z:ZF(2)+.9,r:3.6,name:'Электронная карта',pane:'pE'},
+ {x:0,z:ZF(0)+.9,r:3.6,name:'Автопилот',pane:'crs'},
  {x:-.9,z:7.25,r:3.0,name:'Пульт управления',pane:'pW'},{x:.9,z:7.25,r:3.0,name:'Двигатель',pane:'pW'},
  {x:1.57,z:5.6,r:2.2,name:'Телеграф',pane:'pW'},
- {x:-8.65,z:7.9,r:3.0,name:'Карта (ЭКНИС)',pane:'pE'},{x:-6.8,z:7.9,r:3.0,name:'РЛС',pane:'pR'},{x:-5.05,z:7.9,r:3.0,name:'Карта (ЭКНИС)',pane:'pE'},
- {x:6.8,z:7.9,r:3.0,name:'Цели и приборы',pane:'pT'},
+ {x:-8.65,z:ZF(-8.65)+.9,r:3.0,name:'Карта (ЭКНИС)',pane:'pE'},{x:-6.8,z:ZF(-6.8)+.9,r:3.0,name:'РЛС',pane:'pR'},{x:-5.05,z:ZF(-5.05)+.9,r:3.0,name:'Карта (ЭКНИС)',pane:'pE'},
+ {x:6.8,z:ZF(6.8)+.9,r:3.0,name:'Цели и приборы',pane:'pT'},
  {x:-4.7,z:-7.7,r:3.1,name:'Эхолот / карта',pane:'pE'},{x:-3.0,z:-7.7,r:2.9,name:'GPS / карта',pane:'pE'},{x:-6.85,z:-7.7,r:2.9,name:'Гирорегистратор',pane:'pT'}];
 WINST.forEach(I=>{if(I.z>0)I.z+=WDZ;});WINST.push({x:0,z:4.45,r:1.7,da:.75,name:'Штурвал',pane:'helm'});
 const WSTEER={x:0,z:3.5};
