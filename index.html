@@ -154,6 +154,7 @@ body.walking .pane.wkov canvas{max-width:100%;height:auto}
 </style>
 </head>
 <body>
+<div class="pane" id="wkHelm"><h3 style="margin:0 0 6px;text-align:center">Штурвал</h3><div class="screen" style="max-width:360px"><canvas id="wheelW" width="360" height="360" aria-label="Штурвал"></canvas></div><div id="wheelWT" class="hint" style="text-align:center;margin:6px 0"></div><div class="drow" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><button class="btn sm" id="wHardP">◀ 35°</button><button class="btn sm" id="wMid">Прямо</button><button class="btn sm" id="wHardS">35° ▶</button><button class="btn sm" id="wAuto">АВТО</button></div></div>
 <button class="btn" id="wkClose">✕ Отойти (E)</button>
 <div class="wrap">
 
@@ -4027,7 +4028,7 @@ const BT_SEC=[
 /* ===== Режим «Ходить по мостику»: интерьер рубки по фото, персонаж, коллизии =====
    Интерьер рисуется отдельным WebGL-слоем #walkC поверх #vis (окна прозрачные), так что за стёклами
    идёт обычное живое море. Координаты комнаты: x — на правый борт, z — вперёд, y — вверх от палубы рубки. */
-const WH=2.7,WSILL=0.95,WHEAD=2.45,WEYE=1.65,WDECK=38.6;
+const WH=2.7,WSILL=0.72,WHEAD=2.52,WEYE=1.65,WDECK=38.6;
 let _wg=null,_wfail=false,_wP=null,_wU={},_wAtt={},_wRoom=null,_wRoomN=0,_wAvBuf=null,_wT0=null,_wT1=null,_wLive=null,_wLastLive=0,_wC=null;
 let _wBlk=[],_wLights=[],_wGlass=null,_wGlassN=0;
 const _wRng=(()=>{let s=9;return()=>{s=(s*16807)%2147483647;return s/2147483647;};})();
@@ -4153,7 +4154,7 @@ function wAtlasA(){
 
 /* ---------- атлас «живых» экранов (радар, карта, гирокомпас, конн-дисплей) ---------- */
 function wLiveInit(){const K=_wK(),cv=document.createElement('canvas');cv.width=cv.height=1024*K;const g=cv.getContext('2d');g.scale(K,K);g.imageSmoothingQuality='high';return {cv:cv,g:g};}
-const WLT={radar:[0,0,.5,.5],ecdis:[.5,0,1,.5],conn:[0,.5,.5,.75],gyro:[.5,.5,.75,1],eng:[.75,.5,1,.75]};
+const WLT={tel:[.75,.75,1,1],radar:[0,0,.5,.5],ecdis:[.5,0,1,.5],conn:[0,.5,.5,.75],gyro:[.5,.5,.75,1],eng:[.75,.5,1,.75]};
 function wLiveUpdate(S){
   const L=_wLive,g=L.g,o=S.own;
   try{g.drawImage($('radar'),0,0,512,512);g.drawImage($('ecdis'),512,0,512,512);g.drawImage($('gyro'),512,512,256,256);}catch(e){}
@@ -4165,10 +4166,17 @@ function wLiveUpdate(S){
   g.fillStyle='#16202c';g.fillRect(768,512,256,256);g.fillStyle='#8fe';g.font='bold 22px Arial,sans-serif';g.fillText('RPM',790,552);
   g.fillStyle='#fff';g.font='bold 52px Arial,sans-serif';g.fillText(String(Math.round(Math.abs(kn)*8.5)),790,620);
   g.fillStyle='#fc4';g.font='bold 20px Arial,sans-serif';g.fillText((o.v>=0?'AHEAD':'ASTERN'),790,660);
+  {const X=768,Y=768,fl=S.telFl&&(performance.now()-S.telFl.t<900)?S.telFl.d:0;g.fillStyle='#0c0c0e';g.fillRect(X,Y,256,256);
+   g.font='bold 15px Arial,sans-serif';g.textAlign='left';
+   for(let i=0;i<TELEG.length;i++){const y=Y+6+i*20,on=(i===S.tel);g.fillStyle=on?'#ff9a1a':'#1b1d20';g.fillRect(X+10,y,236,18);if(on){g.shadowColor='#ff9a1a';g.shadowBlur=12;g.fillRect(X+10,y,236,18);g.shadowBlur=0;}
+     g.fillStyle=on?'#1a0c00':(i<5?'#4c8':(i===5?'#e55':'#c66'));g.fillText((i===5?'':(i<5?'▲ ':'▼ '))+TELEG[i].k,X+16,y+14);}
+   [[1,'▲',X+22],[-1,'▼',X+144]].forEach(([d,t,x])=>{const lit=fl===d;g.fillStyle=lit?'#ff8a00':'#2a2c30';g.fillRect(x,Y+216,90,32);if(lit){g.shadowColor='#ff8a00';g.shadowBlur=18;g.fillRect(x,Y+216,90,32);g.shadowBlur=0;}g.fillStyle=lit?'#1a0c00':'#9aa';g.font='bold 22px Arial,sans-serif';g.textAlign='center';g.fillText(t,x+45,Y+240);});g.textAlign='left';}
   const gl=_wg;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,_wT1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,L.cv);
 }
 
 /* ---------- комната ---------- */
+const WDZ=-1.1;
+function wShiftZ(B,a,bl){for(let i=a;i<B.length;i+=12)B[i+2]+=WDZ;}
 function wBuildRoom(A){
   const B=[],T=A.T;_wBlk=[];
   const TEAL=[150,200,192],CREAM=[226,224,212],BEIGE=[150,98,54],WOOD=[176,118,64],MUL=[222,156,64],DESK=[130,178,170];
@@ -4190,9 +4198,8 @@ function wBuildRoom(A){
   [-1,1].forEach(s=>{const x=s*12,d=s>0?'-x':'+x';
     const seg=(z0,z1,y0,y1,col,m)=>{if(z1>z0)fq(B,d,x,z0,z1,y0,y1,col,m||0);};
     seg(-8,0.6,0,WH,CREAM);seg(1.8,3,0,WH,CREAM);seg(.6,1.8,2.05,WH,CREAM);
-    seg(3,9,0,WSILL,CREAM);seg(3,9,WHEAD,WH,CREAM);
+    [[3.1,4.9],[5.1,6.9],[7.1,8.9]].forEach(p=>wWin(B,d,x,p[0],p[1],false));seg(3,3.1,0,WH,CREAM);seg(4.9,5.1,0,WH,CREAM);seg(6.9,7.1,0,WH,CREAM);seg(8.9,9,0,WH,CREAM);
     for(let z=3;z<=9.01;z+=2){bx(B,x-.07,x+.07,WSILL,WHEAD,z-.07,z+.07,MUL);}
-    bx(B,x-.08,x+.08,WSILL-.05,WSILL+.03,3,9,BEIGE);
     // дверной проём
     bx(B,x-.1,x+.1,0,2.05,.5,.6,[190,192,186]);bx(B,x-.1,x+.1,0,2.05,1.8,1.9,[190,192,186]);
     // дверь-обозначение
@@ -4201,9 +4208,10 @@ function wBuildRoom(A){
     // тросы/кабели — нет
   });
   // передняя стена: окна
-  fq(B,'-z',9,-12,12,0,WSILL,CREAM,0);fq(B,'-z',9,-12,12,WHEAD,WH,CREAM,0);
+  for(let k=0;k<10;k++){const a=-12+k*2.4;wWin(B,'-z',9,a+.14,a+2.26,false);fq(B,'-z',9,a+2.26,a+2.54,0,WH,[226,224,212],0);}
+  fq(B,'-z',9,-12,-11.86,0,WH,[226,224,212],0);
   for(let x=-12;x<=12.01;x+=2.4)bx(B,x-.08,x+.08,WSILL,WHEAD,8.92,9.08,MUL);
-  bx(B,-12,12,WSILL-.05,WSILL+.03,8.9,9.1,BEIGE);bx(B,-12,12,1.7,1.74,8.95,9.05,[200,196,180]);
+  bx(B,-12,12,WSILL-.05,WSILL+.03,8.8,9.1,[222,156,64]);
   // потолочные светильники
   _wLights=[];
   [[-8,-4],[-3,-4],[3,-4],[8,-4],[-8,2],[-3,2],[3,2],[8,2],[-6,6.5],[0,6.5],[6,6.5]].forEach((p,i)=>{
@@ -4222,6 +4230,7 @@ function wBuildRoom(A){
   // купол камеры
   bx(B,-.2,.2,2.4,WH,0,.4,[40,40,44]);
 
+  const _m1=B.length,_b1=_wBlk.length;
   /* ---- носовые консоли ---- */
   const conGeo=(x0,x1,zf,zb,hasTop)=>{ // база с «шашечкой» и пультовая панель
     solid(B,x0,x1,.14,.98,zf,zb,TEAL,2);
@@ -4243,7 +4252,7 @@ function wBuildRoom(A){
   // рулевая колонка с оранжевым циферблатом и телеграф
   solid(B,-.55,.55,0,1.1,5.2,5.95,[170,200,196],2);fq(B,'-z',5.195,-.5,.5,.55,1.05,[255,255,255],8,T.wheel);
   gq(B,[-.55,1.16,5.95],[.55,1.16,5.95],[.55,1.12,5.2],[-.55,1.12,5.2],[0,.99,-.1],[255,255,255],8,T.dial);
-  solid(B,1.2,1.95,0,1.05,5.3,5.9,[34,38,40],2);fq(B,'-z',5.295,1.3,1.85,.3,1.0,[255,255,255],8,T.tele);
+  solid(B,1.2,1.95,0,1.05,5.3,5.9,[34,38,40],2);fq(B,'-z',5.295,1.3,1.85,.3,1.0,[255,255,255],5,WLT.tel);
   gq(B,[1.2,1.062,5.9],[1.95,1.062,5.9],[1.95,1.062,5.3],[1.2,1.062,5.3],[0,1,0],[255,255,255],8,T.tel);
   bx(B,1.62,1.74,1.06,1.34,5.55,5.65,[58,60,64]);bx(B,1.56,1.8,1.3,1.4,5.5,5.7,[30,32,36]);
   // порт-консоль
@@ -4260,6 +4269,7 @@ function wBuildRoom(A){
     solid(B,xa,xb,0,1.0,4.2,8.3,TEAL,2);bx(B,xa,xb,1.0,1.04,4.2,8.3,[170,200,194],2);
     const xf=s<0?xb+.005:xa-.005;
     fq(B,d,xf,4.6,5.5,1.1,1.8,[255,255,255],8,T.dgps);fq(B,d,xf,5.7,6.6,1.1,1.8,[255,255,255],8,T.dgps);fq(B,d,xf,6.8,7.8,1.1,1.8,[255,255,255],8,T.navtex);});
+  wShiftZ(B,_m1);for(let j=_b1;j<_wBlk.length;j++){_wBlk[j][2]+=WDZ;_wBlk[j][3]+=WDZ;}
   // ---- задний ряд: стена приборов, стол ----
   solid(B,-11.8,2,0,.95,-8,-6.6,DESK,2);bx(B,-11.8,2,.95,.98,-8,-6.6,[100,128,122],2);
   const wp=(x0,x1,y0,y1,k)=>{fq(B,'+z',-7.99,x0,x1,y0,y1,[255,255,255],8,T[k]);};
@@ -4297,6 +4307,7 @@ function wBuildRoom(A){
   // картографический стол
   solid(B,-2.4,3.2,0,.92,-4.4,-2.8,TEAL,2);gq(B,[-2.4,.925,-4.4],[3.2,.925,-4.4],[3.2,.925,-2.8],[-2.4,.925,-2.8],[0,1,0],[255,255,255],4,T.chartmap);
   bx(B,.2,.9,.93,.95,-3.9,-3.5,[210,190,40]);
+  const _m2=B.length,_b2=_wBlk.length;
   // поручни по фронту пультов, кнопки, корпуса
   const rail=(x0,x1,z)=>{bx(B,x0,x1,.84,.89,z-.03,z+.03,[22,22,24]);for(let x=x0+.2;x<x1;x+=1.6)bx(B,x-.03,x+.03,.7,.89,z-.03,z+.03,[22,22,24]);};
   rail(-3.3,3.3,5.93);rail(-9.8,-3.7,6.33);rail(3.7,9.8,6.33);
@@ -4305,16 +4316,21 @@ function wBuildRoom(A){
   // стулья
   [[-1.5,4.9],[4.6,4.9],[-6.5,5.2]].forEach(p=>{bx(B,p[0]-.25,p[0]+.25,.72,.78,p[1]-.25,p[1]+.25,[212,184,140]);bx(B,p[0]-.22,p[0]+.22,.78,1.35,p[1]-.27,p[1]-.23,[212,184,140]);
     [[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]].forEach(q=>bx(B,p[0]+q[0]-.025,p[0]+q[0]+.025,0,.72,p[1]+q[1]-.025,p[1]+q[1]+.025,[190,160,116]));_wBlk.push([p[0]-.28,p[0]+.28,p[1]-.28,p[1]+.28]);});
+  wShiftZ(B,_m2);for(let j=_b2;j<_wBlk.length;j++){_wBlk[j][2]+=WDZ;_wBlk[j][3]+=WDZ;}
   // вертикальный стояк с плакатами (белая колонна)
   solid(B,-9.4,-8.8,0,WH,-2.4,-1.8,[236,238,238],0);
   fq(B,'+z',-1.795,-9.3,-8.9,1.0,1.9,[255,255,255],4,T.sheet);
   // огнетушитель
   bx(B,9.0,9.26,0,.55,-7.9,-7.64,[170,28,24]);
   // ограждающие стойки и стенка кормовой части
+  const _m4=B.length,_b4=_wBlk.length;
   // магнитный/гирокомпас-репитер перед центральным пультом
   solid(B,-.42,.42,0,1.12,8.2,8.8,[94,150,150],2);
   gq(B,[-.4,1.13,8.2],[.4,1.13,8.2],[.4,1.13,8.8],[-.4,1.13,8.8],[0,1,0],[255,255,255],4,T.compass);
   bx(B,-.46,.46,1.12,1.16,8.16,8.84,[40,110,110]);
+  wShiftZ(B,_m4);for(let j=_b4;j<_wBlk.length;j++){_wBlk[j][2]+=WDZ;_wBlk[j][3]+=WDZ;}
+  // штурвал на отдельной стойке
+  WHEEL3D(B);
   // на стенах рубки: пожарная панель, объявления, образ, пробковая доска
   [[-6.7,-5.8,1.1,2.2,'fire'],[-5.55,-4.85,1.75,2.3,'secur'],[-4.65,-4.05,1.55,2.3,'icon'],[-3.8,-2.2,1.3,2.1,'cork'],[-1.9,-1.1,1.4,2.2,'sheet2']].forEach(p=>fq(B,'-x',11.99,p[0],p[1],p[2],p[3],[255,255,255],4,T[p[4]]));
   // крылья: спасательный круг и EPIRB
@@ -4322,11 +4338,13 @@ function wBuildRoom(A){
     bx(B,x-.1,x+.1,.9,1.0,6.0,7.0,[240,240,238]);
     bx(B,x-.08,x+.08,1.0,1.6,6.2,6.9,[240,84,28]);bx(B,x-.09,x+.09,1.15,1.45,6.3,6.8,[250,250,250]);
     bx(B,x-.1,x+.1,.7,1.7,7.6,8.1,[240,240,238]);bx(B,x-.14,x+.14,.9,1.4,7.7,8.0,[250,250,250]);});
+  const _m3=B.length;
   // клавиатуры и трекболы перед экранами, решётки вентиляции, дворники
   const kb=(xc,z,k)=>{const w=k==='kbA'?1.5:1.36,h=.5;gq(B,[xc-w/2,1.07,z+h],[xc+w/2,1.07,z+h],[xc+w/2,1.07,z],[xc-w/2,1.07,z],[0,1,0],[255,255,255],8,T[k]);};
   kb(-2.45,6.78,'kbA');kb(2.45,6.78,'kbB');[-8.85,-7.35,-5.75].forEach((x,i)=>kb(x,7.05,i%2?'kbB':'kbA'));
   const vent=(x0,x1,zf)=>{fq(B,'-z',zf-.012,x0,x1,.14,.9,[255,255,255],8,T.vents);};
   [[-3.1,-1.1,6.0],[1.1,3.1,6.0],[-9.6,-7.3,6.4],[-6.9,-4.0,6.4],[4.0,6.9,6.4],[7.3,9.6,6.4]].forEach(v=>vent(v[0],v[1],v[2]));
+  wShiftZ(B,_m3);
   for(let x=-10.8;x<12;x+=2.4)bx(B,x-.015,x+.015,1.0,2.3,8.84,8.87,[18,18,20]);
   // пол: сетка с запечённой тенью у стен и пультов
   {const st=.5,fb=[40,78,104];
@@ -4336,10 +4354,29 @@ function wBuildRoom(A){
     for(let x=-12;x<12-1e-6;x+=st)for(let z=-8;z<9-1e-6;z+=st){const x2=Math.min(12,x+st),z2=Math.min(9,z+st);pv(x,z);pv(x2,z);pv(x2,z2);pv(x,z);pv(x2,z2);pv(x,z2);}}
   return B;
 }
+function wWin(B,dir,c,a0,a1,glass){ // окно с овальными углами: вертикальные полоски
+  const N=28,dw=(a1-a0)/N,mid=(WSILL+WHEAD)/2,hh=(WHEAD-WSILL)/2,CR=[226,224,212],AL=[154,160,164];
+  for(let i=0;i<N;i++){const u=(i+.5)/N,k=Math.abs(2*u-1),f=Math.max(.03,Math.pow(Math.max(0,1-Math.pow(k,3.4)),1/3.4)),y0=mid-hh*f,y1=mid+hh*f,x0=a0+i*dw,x1=x0+dw;
+    if(glass){fq(B,dir,c,x0,x1,y0,y1,[160,200,230],9);continue;}
+    fq(B,dir,c,x0,x1,0,y0,CR,0);fq(B,dir,c,x0,x1,y1,WH,CR,0);
+    if(dir==='-z'){bx(B,x0,x1,y0-.045,y0,c-.04,c+.04,AL);bx(B,x0,x1,y1,y1+.045,c-.04,c+.04,AL);}
+    else{bx(B,c-.04,c+.04,y0-.045,y0,x0,x1,AL);bx(B,c-.04,c+.04,y1,y1+.045,x0,x1,AL);}}
+}
+function WHEEL3D(B){
+  solid(B,-1.9,-1.25,0,.95,4.1,4.75,[150,198,190],2);
+  bx(B,-1.92,-1.23,.95,.99,4.08,4.77,[120,170,162],2);
+  const cx=-1.575,cy=1.2,cz=4.42,a=.55,e2=[0,Math.cos(a),Math.sin(a)],r=.23,BL=[22,22,26];
+  bx(B,cx-.04,cx+.04,.99,cy-.06,cz-.04,cz+.04,[60,62,68]);bx(B,cx-.06,cx+.06,cy-.06,cy+.04,cz-.06,cz+.06,[150,154,160]);
+  const pt=(rr,th,o)=>[cx+rr*Math.cos(th),cy+rr*Math.sin(th)*e2[1]+(o||0),cz+rr*Math.sin(th)*e2[2]];
+  const cube=(p,h,col)=>bx(B,p[0]-h,p[0]+h,p[1]-h,p[1]+h,p[2]-h,p[2]+h,col);
+  for(let i=0;i<36;i++)cube(pt(r,i/36*6.2832),.022,BL);
+  for(let i=0;i<8;i++){const th=i/8*6.2832;for(let rr=.05;rr<r;rr+=.035)cube(pt(rr,th),.013,BL);cube(pt(r+.045,th),.02,BL);}
+  cube(pt(0,0,.02),.05,[110,114,120]);cube(pt(0,0,.07),.025,[30,110,200]);
+}
 function wBuildGlass(){
   const B=[],g=[160,200,230];
-  fq(B,'-z',8.97,-12,12,WSILL,WHEAD,g,9);
-  [-1,1].forEach(s=>fq(B,s>0?'-x':'+x',s*11.97,3,9,WSILL,WHEAD,g,9));
+  for(let k=0;k<10;k++){const a=-12+k*2.4;wWin(B,'-z',8.97,a+.14,a+2.26,true);}
+  [-1,1].forEach(s=>[[3.1,4.9],[5.1,6.9],[7.1,8.9]].forEach(p=>wWin(B,s>0?'-x':'+x',s*11.97,p[0],p[1],true)));
   return B;
 }
 
@@ -4521,13 +4558,14 @@ function walkStep(S,dt){
 const WINST=[
  {x:-2.4,z:7.55,r:3.0,name:'РЛС',pane:'pR'},{x:2.25,z:7.55,r:3.0,name:'Электронная карта',pane:'pE'},
  {x:-.6,z:7.1,r:2.7,name:'Пульт управления',pane:'pW'},{x:.6,z:7.1,r:2.7,name:'Двигатель',pane:'pW'},
- {x:0,z:5.55,r:2.2,name:'Штурвал',pane:'pW'},{x:1.57,z:5.6,r:2.2,name:'Телеграф',pane:'pW'},
+ {x:1.57,z:5.6,r:2.2,name:'Телеграф',pane:'pW'},
  {x:-8.65,z:7.9,r:3.0,name:'Карта (ЭКНИС)',pane:'pE'},{x:-6.8,z:7.9,r:3.0,name:'РЛС',pane:'pR'},{x:-5.05,z:7.9,r:3.0,name:'Карта (ЭКНИС)',pane:'pE'},
  {x:6.8,z:7.9,r:3.0,name:'Цели и приборы',pane:'pT'},
  {x:-4.7,z:-7.7,r:3.1,name:'Эхолот / карта',pane:'pE'},{x:-3.0,z:-7.7,r:2.9,name:'GPS / карта',pane:'pE'},{x:-6.85,z:-7.7,r:2.9,name:'Гирорегистратор',pane:'pT'}];
+WINST.forEach(I=>{if(I.z>0)I.z+=WDZ;});WINST.push({x:-1.575,z:4.4,r:2.4,name:'Штурвал',pane:'helm'});
 function walkUse(){
   const W=S&&S.wk;if(!W)return;
-  if(W.panel){const p=$(W.panel);if(p)p.classList.remove('on','wkov');if(W.panel!=='pW')document.body.classList.remove('wkpanel');
+  if(W.panel){const p=$(W.panel==='helm'?'wkHelm':W.panel);if(p)p.classList.remove('on','wkov');if(W.panel!=='pW')document.body.classList.remove('wkpanel');
     document.body.classList.remove('wkpanel');W.panel=null;W.keys={};return;}
   if(!W.near)return;
   const id=W.near.pane;
@@ -4535,7 +4573,7 @@ function walkUse(){
     try{const w=$('wheelM');if(w&&!matchMedia('(pointer:fine)').matches)w.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}return;}
 W.panel=id;W.keys={};
   try{document.exitPointerLock();}catch(e){}
-  const p=$(id);p.classList.add('on','wkov');document.body.classList.add('wkpanel');
+  const p=$(id==='helm'?'wkHelm':id);p.classList.add('on','wkov');document.body.classList.add('wkpanel');
   const b=$('wUse');if(b)b.style.display='none';
 }
 /* ---------- кадр интерьера ---------- */
@@ -4776,8 +4814,8 @@ $('hCtr').onclick=()=>{if(S&&S.helm){S.helm.cmd=0;return;}openCrs();};
 $('autoB').onclick=()=>{if(!S||S.helm)return;S.auto.on=!S.auto.on;if(S.auto.on)S.auto.course=Math.round(S.own.h);else S.rudder=0;};
 const fwdIdx=[0,1,2,3,4,5];
 $('tStop').onclick=()=>{if(S)S.tel=5;};
-$('tMinus').onclick=()=>{if(!S)return;sndTone(1500,0.35,0.07,'sine');setTimeout(()=>sndTone(1500,0.3,0.06,'sine'),180);S.tel=S.tel<=5?Math.min(5,S.tel+1):Math.max(5,S.tel-1);};
-$('tPlus').onclick=()=>{if(!S)return;sndTone(1500,0.35,0.07,'sine');setTimeout(()=>sndTone(1500,0.3,0.06,'sine'),180);S.tel=S.tel<=5?Math.max(0,S.tel-1):Math.min(TELEG.length-1,S.tel+1);};
+$('tMinus').onclick=()=>{if(!S)return;S.telFl={d:-1,t:performance.now()};sndTone(1500,0.35,0.07,'sine');setTimeout(()=>sndTone(1500,0.3,0.06,'sine'),180);S.tel=S.tel<=5?Math.min(5,S.tel+1):Math.max(5,S.tel-1);};
+$('tPlus').onclick=()=>{if(!S)return;S.telFl={d:1,t:performance.now()};sndTone(1500,0.35,0.07,'sine');setTimeout(()=>sndTone(1500,0.3,0.06,'sine'),180);S.tel=S.tel<=5?Math.max(0,S.tel-1):Math.min(TELEG.length-1,S.tel+1);};
 $('tAst').onclick=()=>{if(S)S.tel=S.tel>5?5:6;};
 $('lookB').onclick=()=>{if(!S)return;S.lookout=!S.lookout;ev(S,S.lookout?'Наблюдатель выставлен: наблюдение по всему горизонту.':'Наблюдатель снят.','info');};
 $('wingB').onclick=()=>{if(!S)return;const n=((S.wing||0)+2)%3-1;S.wing=n;$('wingB').textContent='Вид: '+(n<0?'левое крыло':n>0?'правое крыло':'центр');$('wingB').classList.toggle('on',n!==0);};
@@ -4989,6 +5027,18 @@ let mWheel=0,mDrag=null;
   const put=v=>()=>{if(S&&!S.helm){mWheel=v*6;setR();}};
   $('mHardP').onclick=put(-35);$('mMid').onclick=put(0);$('mHardS').onclick=put(35);
   $('mAuto').onclick=()=>$('autoB').click();
+})();
+(function(){
+  const cv=$('wheelW');if(!cv)return;let dr=null;
+  const ang=e=>{const r=cv.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*R2D;};
+  const setR=()=>{if(!S||S.helm)return;if(S.auto.on)S.auto.on=false;S.rudder=Math.round(mWheel/6*2)/2;if(S.bt&&S.pc)S.pc.hold=null;};
+  cv.addEventListener('pointerdown',e=>{if(!S||S.helm)return;dr={a:ang(e)};cv.setPointerCapture(e.pointerId);e.preventDefault();});
+  cv.addEventListener('pointermove',e=>{if(!dr||!S)return;const a=ang(e);let d=a-dr.a;if(d>180)d-=360;if(d<-180)d+=360;dr.a=a;mWheel=Math.max(-210,Math.min(210,mWheel+d));setR();});
+  const up=()=>{if(dr&&$('mRet')&&$('mRet').checked&&S){mWheel=0;setR();}dr=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const put=v=>()=>{if(S&&!S.helm){mWheel=v*6;setR();}};
+  $('wHardP').onclick=put(-35);$('wMid').onclick=put(0);$('wHardS').onclick=put(35);$('wAuto').onclick=()=>$('autoB').click();
+  window.wheelFrame2=function(){if(!S||S.helm)return;if(!dr)mWheel=Math.max(-210,Math.min(210,S.rudder*6));drawWheel(cv.getContext('2d'),mWheel);
+    const r=Math.round(S.rudder);$('wheelWT').textContent='штурвал '+(Math.abs(mWheel)<1?'прямо':(mWheel>0?'вправо ':'влево ')+Math.abs(Math.round(mWheel))+'°')+' · руль '+(r>0?'+':'')+r+'° · '+(S.auto.on?'АВТО':'ручное')+' · ≈6° штурвала = 1° руля';$('wAuto').textContent=S.auto.on?'АВТО · выкл':'АВТО';};
 })();
 function manualFrame(){
   if(!S||S.helm)return;
@@ -5306,6 +5356,7 @@ function frame(now){
     const half=GFXL>=2&&(drawN&1);                      // на слабых устройствах приборы обновляются реже
     if(!half){S.rIdx=RI;if(shown('radar'))drawRadar(rctx,S,R,tNow);if(BOTH&&shown('radar2'))rDrawOther();if(shown('ecdis'))drawEcdis(ectx,S,E,tNow);if(shown('gyro'))drawGyro(gctx,S);}
     if(shown('wheelM'))manualFrame();
+    if(window.wheelFrame2&&shown('wheelW'))wheelFrame2();
     ltFrame();
     if(S.helm)helmFrame();
     tbl+=dt;if(tbl>0.25){tbl=0;updPanels();}
