@@ -4458,6 +4458,75 @@ function wLifeboat(B,cx,cy,cz,ang){ // свободнопадающая шлюп
 }
 const WHW=[[-32.3,11.8],[-26.7,15.2],[-11.2,16.0],[100.9,16.0],[115.3,15.1],[131.8,10.1],[143.1,4.7],[150.8,0.2]];
 function wHW(z){if(z<=WHW[0][0])return WHW[0][1];for(let i=1;i<WHW.length;i++){if(z<=WHW[i][0]){const a=WHW[i-1],b=WHW[i],t=(z-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t;}}return .2;}
+function cylA(B,p0,p1,r,col,mat,seg,caps){seg=seg||14;mat=mat||0;
+  const d=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]],L=Math.hypot(d[0],d[1],d[2])||1;d[0]/=L;d[1]/=L;d[2]/=L;
+  const a=Math.abs(d[1])<.9?[0,1,0]:[1,0,0],cr=(x,y)=>[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],nz=v=>{const l=Math.hypot(v[0],v[1],v[2]);return[v[0]/l,v[1]/l,v[2]/l];};
+  const u=nz(cr(d,a)),v=cr(d,u),P=(p,t)=>{const c=Math.cos(t),s=Math.sin(t);return[p[0]+(u[0]*c+v[0]*s)*r,p[1]+(u[1]*c+v[1]*s)*r,p[2]+(u[2]*c+v[2]*s)*r];};
+  for(let i=0;i<seg;i++){const t0=i/seg*6.2832,t1=(i+1)/seg*6.2832,tm=(t0+t1)/2,n=[u[0]*Math.cos(tm)+v[0]*Math.sin(tm),u[1]*Math.cos(tm)+v[1]*Math.sin(tm),u[2]*Math.cos(tm)+v[2]*Math.sin(tm)];
+    gq(B,P(p0,t0),P(p0,t1),P(p1,t1),P(p1,t0),n,col,mat);
+    if(caps){gq(B,p1,P(p1,t0),P(p1,t1),p1,d,col,mat);gq(B,p0,P(p0,t1),P(p0,t0),p0,[-d[0],-d[1],-d[2]],col,mat);}}
+}
+function tubeP(B,pts,r,col,mat,seg){for(let i=0;i<pts.length-1;i++)cylA(B,pts[i],pts[i+1],r,col,mat,seg);}
+function arcP(c,ax,bx2,r,a0,a1,n){const o=[];for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;o.push([c[0]+ax[0]*Math.cos(t)*r+bx2[0]*Math.sin(t)*r,c[1]+ax[1]*Math.cos(t)*r+bx2[1]*Math.sin(t)*r,c[2]+ax[2]*Math.cos(t)*r+bx2[2]*Math.sin(t)*r]);}return o;}
+function wManifold(B,y,zm,bl){ // грузовой манифолд по обоим бортам, как на фото WECO SENNA
+  const RED=[196,30,30],RD2=[168,24,24],BLK=[24,24,26],YEL=[246,206,30],WH=[240,240,240],GRN=[30,92,52],GRT=[88,92,96];
+  [-1,1].forEach(s=>{const X=x=>s*x;
+    // поддон (spill tray) и решётчатая площадка у борта
+    bx(B,Math.min(X(10.9),X(12.0)),Math.max(X(10.9),X(12.0)),y,y+.06,zm-7.6,zm+7.6,RD2,2);
+    [[10.9,10.95],[11.95,12.0]].forEach(p=>bx(B,Math.min(X(p[0]),X(p[1])),Math.max(X(p[0]),X(p[1])),y,y+.35,zm-7.6,zm+7.6,RED,2));
+    const px0=Math.min(X(11.9),X(14.3)),px1=Math.max(X(11.9),X(14.3));
+    gq(B,[px0,y+1.0,zm-8],[px1,y+1.0,zm-8],[px1,y+1.0,zm+8],[px0,y+1.0,zm+8],[0,1,0],GRT,12);
+    gq(B,[px0,y+.94,zm+8],[px1,y+.94,zm+8],[px1,y+.94,zm-8],[px0,y+.94,zm-8],[0,-1,0],RD2,2);
+    bx(B,px0,px1,y+.94,y+1.0,zm-8.04,zm-7.96,YEL,2);bx(B,px0,px1,y+.94,y+1.0,zm+7.96,zm+8.04,YEL,2);
+    for(let z=zm-8;z<=zm+8.01;z+=4)for(const xx of [12.1,14.1])cylA(B,[X(xx),y,z],[X(xx),y+.94,z],.06,RED,2,8);
+    // ограждение площадки: жёлтые стойки, канат
+    for(let z=zm-7.6;z<=zm+7.61;z+=1.1){cylA(B,[X(14.35),y+1.0,z],[X(14.35),y+2.1,z],.04,YEL,2,10,1);cylA(B,[X(14.35),y+2.1,z],[X(14.35),y+2.14,z],.08,YEL,2,12,1);}
+    tubeP(B,[[X(14.35),y+1.6,zm-7.6],[X(14.35),y+1.6,zm+7.6]],.014,[60,150,120],0,6);tubeP(B,[[X(14.35),y+2.0,zm-7.6],[X(14.35),y+2.0,zm+7.6]],.014,[60,150,120],0,6);
+    bl.push([Math.min(X(14.25),X(14.5)),Math.max(X(14.25),X(14.5)),zm-7.4,zm+7.4]);
+    // трапы на площадку с торцов (белые поручни)
+    [-1,1].forEach(e=>{const z0=zm+e*8;for(let k=0;k<3;k++){const zz=z0+e*(.3+k*.3),yy=y+1.0-(k+1)*.25;bx(B,px0+.1,px1-.1,yy-.04,yy,Math.min(zz,zz+e*.28),Math.max(zz,zz+e*.28),GRT,12);}
+      [12.0,14.2].forEach(xx=>{tubeP(B,[[X(xx),y+2.0,z0],[X(xx),y+1.0,z0+e*1.1]],.025,WH,2,8);cylA(B,[X(xx),y,z0+e*1.1],[X(xx),y+1.0,z0+e*1.1],.025,WH,2,8);cylA(B,[X(xx),y+1.0,z0],[X(xx),y+2.0,z0],.025,WH,2,8);});});
+    // зелёная дорожка у борта и открытый леер с чёрным планширем
+    gq(B,[Math.min(X(14.4),X(15.9)),y+.004,zm-16],[Math.max(X(14.4),X(15.9)),y+.004,zm-16],[Math.max(X(14.4),X(15.9)),y+.004,zm+16],[Math.min(X(14.4),X(15.9)),y+.004,zm+16],[0,1,0],GRN,1);
+    [14.42,15.88].forEach(xx=>bx(B,Math.min(X(xx),X(xx+.06)),Math.max(X(xx),X(xx+.06)),y,y+.006,zm-16,zm+16,YEL,0));
+    tubeP(B,[[X(15.95),y+1.12,zm-16],[X(15.95),y+1.12,zm+16]],.09,BLK,2,14);
+    for(let z=zm-16;z<=zm+16.01;z+=1.6){cylA(B,[X(15.95),y,z],[X(15.95),y+1.1,z],.05,BLK,2,10);}
+    [.4,.75].forEach(h=>tubeP(B,[[X(15.95),y+h,zm-16],[X(15.95),y+h,zm+16]],.02,WH,2,6));
+    // 7 манифолдов на борт: верхний ряд с U-коленами, нижний с редукторами
+    for(let k=0;k<7;k++){const z=zm-5.7+k*1.9,up=k%2===0,yy=up?y+2.0:y+1.25,vap=k===3;
+      const col=RED;cylA(B,[X(9.4),yy,z],[X(11.35),yy,z],.2,col,2,18);
+      if(vap)cylA(B,[X(10.1),yy,z],[X(10.9),yy,z],.205,YEL,2,18);
+      cylA(B,[X(11.35),yy,z],[X(11.45),yy,z],.34,col,2,24,1);cylA(B,[X(11.45),yy,z],[X(11.52),yy,z],.33,RD2,2,24,1);
+      for(let b=0;b<12;b++){const a=b/12*6.2832;cylA(B,[X(11.32),yy+Math.cos(a)*.28,z+Math.sin(a)*.28],[X(11.56),yy+Math.cos(a)*.28,z+Math.sin(a)*.28],.02,[200,200,204],2,6,1);}
+      cylA(B,[X(10.2),yy,z],[X(10.28),yy,z],.3,col,2,20,1);
+      if(up){const arc=arcP([X(9.4),yy+.45,z],[0,-1,0],[-s,0,0],.45,0,Math.PI/2,8);tubeP(B,arc,.2,col,2,16);
+        cylA(B,[X(8.95),yy+.45,z],[X(8.95),y+3.3,z],.2,col,2,16);const a2=arcP([X(8.5),y+3.3,z],[s,0,0],[0,1,0],.45,0,Math.PI/2,8);tubeP(B,a2,.2,col,2,16);
+        cylA(B,[X(8.5),y+3.75,z],[X(5.5),y+3.75,z],.2,col,2,16);cylA(B,[X(8.95),y+2.6,z],[X(8.95),y+2.68,z],.3,col,2,18,1);}
+      else{cylA(B,[X(9.4),yy,z],[X(5.5),yy,z],.17,col,2,16);cylA(B,[X(9.6),yy,z],[X(9.8),yy,z],.25,RD2,2,16,1);}
+      // шпиндель задвижки с маховиком наверху
+      const sx=X(8.2),sz=z+.55;cylA(B,[sx,y+.8,sz],[sx,y+5.3,sz],.035,RED,2,8);cylA(B,[sx,y+5.25,sz],[sx,y+5.45,sz],.06,RED,2,8,1);
+      const wr=arcP([sx,y+5.45,sz],[0,1,0],[0,0,1],.22,0,6.2832,20);tubeP(B,wr,.018,BLK,0,6);cylA(B,[sx,y+5.23,sz],[sx,y+5.67,sz],.012,BLK,0,4);cylA(B,[sx,y+5.45,sz-.22],[sx,y+5.45,sz+.22],.012,BLK,0,4);
+      cylA(B,[X(8.0),y+.8,z],[X(8.0),y+1.4,z],.1,[150,150,156],2,10,1);}
+    // азот и пар (N2, DRAIN) вдоль манифолда
+    cylA(B,[X(9.9),y+.7,zm-7],[X(9.9),y+.7,zm+7],.14,RED,2,14);cylA(B,[X(9.9),y+2.9,zm-7],[X(9.9),y+2.9,zm+7],.16,RED,2,14);
+    // эстакада: верхняя решётчатая площадка на красных колоннах с белыми леерами
+    const gx0=Math.min(X(5.6),X(10.7)),gx1=Math.max(X(5.6),X(10.7)),gy=y+4.9;
+    gq(B,[gx0,gy,zm-9],[gx1,gy,zm-9],[gx1,gy,zm+9],[gx0,gy,zm+9],[0,1,0],GRT,12);gq(B,[gx0,gy-.08,zm+9],[gx1,gy-.08,zm+9],[gx1,gy-.08,zm-9],[gx0,gy-.08,zm-9],[0,-1,0],RD2,2);
+    bx(B,gx0,gx1,gy-.3,gy-.08,zm-9.05,zm-8.95,RED,2);bx(B,gx0,gx1,gy-.3,gy-.08,zm+8.95,zm+9.05,RED,2);bx(B,Math.min(X(10.6),X(10.75)),Math.max(X(10.6),X(10.75)),gy-.3,gy,zm-9,zm+9,RED,2);
+    for(let z=zm-9;z<=zm+9.01;z+=4.5)for(const xx of [5.8,10.6]){cylA(B,[X(xx),y,z],[X(xx),gy,z],.12,RED,2,12);bl.push([Math.min(X(xx-.2),X(xx+.2)),Math.max(X(xx-.2),X(xx+.2)),z-.2,z+.2]);}
+    [10.7].forEach(xx=>{tubeP(B,[[X(xx),gy+1.05,zm-9],[X(xx),gy+1.05,zm+9]],.03,WH,2,8);tubeP(B,[[X(xx),gy+.55,zm-9],[X(xx),gy+.55,zm+9]],.025,WH,2,8);
+      for(let z=zm-9;z<=zm+9.01;z+=1.5)cylA(B,[X(xx),gy,z],[X(xx),gy+1.05,z],.025,WH,2,8);});
+    [zm-9,zm+9].forEach(z=>{tubeP(B,[[X(5.6),gy+1.05,z],[X(10.7),gy+1.05,z]],.03,WH,2,8);});
+    // прожекторы на стойках эстакады
+    [zm-9,zm+9].forEach(z=>{cylA(B,[X(10.4),gy,z],[X(10.4),gy+1.6,z],.05,WH,2,8);bx(B,Math.min(X(10.15),X(10.65)),Math.max(X(10.15),X(10.65)),gy+1.6,gy+2.0,z-.35,z+.35,YEL,2);});
+    // красные трубы эстакады вдоль судна
+    [6.2,6.8,7.4,8.0].forEach((xx,i)=>cylA(B,[X(xx),gy-.6-i*.12,zm-12],[X(xx),gy-.6-i*.12,zm+12],.12+(i%2)*.04,RED,2,12));
+    // головки вентиляции балластных танков WBT
+    [zm-11,zm+11].forEach(z=>{cylA(B,[X(15.1),y,z],[X(15.1),y+.85,z],.11,RED,2,12);bx(B,Math.min(X(14.85),X(15.35)),Math.max(X(14.85),X(15.35)),y+.85,y+1.45,z-.32,z+.32,GRN,2);
+      bx(B,Math.min(X(14.82),X(15.38)),Math.max(X(14.82),X(15.38)),y+1.45,y+1.5,z-.35,z+.35,GRN,2);bl.push([Math.min(X(14.8),X(15.4)),Math.max(X(14.8),X(15.4)),z-.4,z+.4]);});
+    bl.push([Math.min(X(5.2),X(11.85)),Math.max(X(5.2),X(11.85)),zm-7.7,zm+7.7]);
+  });
+}
 function wLowerDecks(B,T){
   const RC=[238,238,240];
   // трапы между ярусами по бортам
@@ -4500,7 +4569,7 @@ function wLowerDecks(B,T){
     const edge=(z0,z1,yy)=>{for(let z=z0;z<z1;z+=1){const zz=Math.min(z1,z+1);[-1,1].forEach(q=>{const xa=q*wHW(z),xb=q*wHW(zz);
       gq(B,[xa,yy+1.0,z],[xb,yy+1.0,zz],[xb,yy,zz],[xa,yy,z],[-q,0,0],BW,2);
       gq(B,[xa,yy+1.12,z],[xb,yy+1.12,zz],[xb,yy+1.06,zz],[xa,yy+1.06,z],[-q,0,0],RC,2);});}};
-    edge(-32,126.5,y);gq(B,[-11.8,y+1,-32.05],[11.8,y+1,-32.05],[11.8,y,-32.05],[-11.8,y,-32.05],[0,0,1],BW,2);
+    edge(-32,44.1,y);edge(76.1,126.5,y);gq(B,[-11.8,y+1,-32.05],[11.8,y+1,-32.05],[11.8,y,-32.05],[-11.8,y,-32.05],[0,0,1],BW,2);
     // переходной мостик по ДП
     bx(B,-.75,.75,y+1.0,y+1.06,12,126.5,[90,94,98],11);for(let z=12;z<=126;z+=3)bx(B,-.7,.7,y,y+1.0,z-.06,z+.06,[200,204,206],2);
     [-.75,.75].forEach(x=>bx(B,x-.025,x+.025,y+2.0,y+2.05,12,126.5,RC));bl.push([-.8,.8,12,126.5]);
@@ -4510,12 +4579,8 @@ function wLowerDecks(B,T){
     for(let k=0;k<9;k++){const z=20+k*10.5;[-1,1].forEach(q=>{const x=q*9;bx(B,x-.6,x+.6,y,y+.5,z-.6,z+.6,[200,90,80],2);cyl(B,x,z,y+.5,y+.62,.45,[220,220,214],2,16);bl.push([x-.7,x+.7,z-.7,z+.7]);
       cyl(B,q*7,z+3,y,y+2.2,.1,[230,230,226],2,10);cyl(B,q*7,z+3,y+2.2,y+2.4,.2,[230,230,226],2,12);bl.push([q*7-.2,q*7+.2,z+2.8,z+3.2]);});}
     // грузовой манифолд в середине (60,1 м от мостика) и шланговый кран 10 т
-    {const zm=60.1;for(let k=0;k<7;k++){const z=zm-3+k;bx(B,-11.7,11.7,y+.8,y+1.0,z-.12,z+.12,[150,156,164],2);
-       [-1,1].forEach(q=>{bx(B,q*11.7-.25,q*11.7+.25,y+.65,y+1.15,z-.25,z+.25,[60,64,70],2);});}
-     bx(B,-11.7,11.7,y,y+.8,zm-3.4,zm-3.3,[90,94,98],2);bx(B,-11.7,11.7,y,y+.8,zm+3.3,zm+3.4,[90,94,98],2);
-     [-1,1].forEach(q=>{bx(B,q*12.2-.9,q*12.2+.9,y,y+.15,zm-3.5,zm+3.5,[70,74,78],2);});
-     bl.push([-11.8,-5,zm-3.5,zm+3.5]);bl.push([5,11.8,zm-3.5,zm+3.5]);
-     cyl(B,-6,zm+6,y,y+5,.45,[236,200,40],2,18);obx(B,-6,zm+6,-13,zm+1,y+4.6,y+5.0,.35,[236,200,40],2);bl.push([-6.5,-5.5,zm+5.5,zm+6.5]);}
+    {const zm=60.1;wManifold(B,y,zm,bl);
+     cyl(B,-3.6,zm+10.5,y,y+6,.45,[236,238,236],2,18);obx(B,-3.6,zm+10.5,-10,zm+3,y+5.6,y+6.0,.35,[236,238,236],2);bl.push([-4.1,-3.1,zm+10,zm+11]);}
     // швартовные лебёдки и кнехты
     [[-10,-28.5],[-5,-28.5],[5,-28.5],[10,-28.5],[-12.5,110],[12.5,110],[-12.5,30],[12.5,30]].forEach(p=>{cyl(B,p[0]-.3,p[1],y,y+.6,.22,[40,42,46],2,14);cyl(B,p[0]+.3,p[1],y,y+.6,.22,[40,42,46],2,14);bl.push([p[0]-.6,p[0]+.6,p[1]-.3,p[1]+.3]);});
     [[-8,-24],[8,-24],[-8,116],[8,116]].forEach(p=>{bx(B,p[0]-1.2,p[0]+1.2,y,y+1.0,p[1]-.8,p[1]+.8,[60,90,120],2);cyl(B,p[0],p[1],y+.4,y+1.4,.45,[70,74,80],2,16);bl.push([p[0]-1.3,p[0]+1.3,p[1]-.9,p[1]+.9]);});
@@ -4820,6 +4885,7 @@ void main(){
   else if(m>=5.&&m<6.){base=texture(uT1,vUV).rgb;}
   else if(m>=7.&&m<8.){float f=sin(vP.x*38.+vP.z*38.)*.5+.5;base*=.7+.5*f;}
   else if(m>=8.&&m<9.){base=texture(uT0,vUV).rgb;}
+  else if(m>=12.){vec2 g=fract(vP.xz*vec2(28.,8.));float fw=clamp(length(fwidth(vP.xz*28.)),0.,1.);float hole=smoothstep(.2+fw*.3,.35+fw*.3,min(g.x,1.-g.x))*smoothstep(.12,.22,min(g.y,1.-g.y));base*=mix(1.05,.35,hole*(1.-fw));spec=.5;shin=40.;}
   else if(m>=11.){vec2 q=vP.xz;vec2 fs=fwidth(q/vec2(1.2,2.4));float seam=max(smoothstep(.988-fs.x,.988+fs.x,fract(q.x/1.2)),smoothstep(.988-fs.y,.988+fs.y,fract(q.y/2.4)));vec2 g=fract(q*16.);float dd=abs(g.x-.5)+abs(g.y-.5);float fw=clamp(length(fwidth(q*16.)),0.,1.);float bump=mix(smoothstep(.38+fw,.12-fw,dd),.3,smoothstep(.25,.7,fw));
     base*=(.82+.22*bump)*(1.-.35*seam)*(.9+.2*vn(q*2.3));spec=.4;shin=26.;N=normalize(N+.12*bump*vec3(g.x-.5,0.,g.y-.5)*(N.y>.7?1.:0.));}
   else if(m>=10.){{vec2 f6=fwidth(vP.xz/.6);base*=1.-.1*smoothstep(.96-f6.x,.96+f6.x,fract(vP.x/.6))-.1*smoothstep(.96-f6.y,.96+f6.y,fract(vP.z/.6));}}
@@ -5037,6 +5103,7 @@ function walkStep(S,dt){
   else if(!W.third){W.face=W.yaw;}
   if(W.st==null&&_wEnter!=null&&stIn(WSTS[_wEnter],W.x,W.z))W.st=_wEnter;
   if(W.st!=null){const st=WSTS[W.st];W.fy=stY(st,W.z);if(!stIn(st,W.x,W.z))W.st=null;}
+  if(W.st==null&&(W.fy||0)<-15&&(W.fy||0)>-17.5){const ax=Math.abs(W.x);W.fy=(ax>=11.85&&ax<=14.35&&W.z>=52.1&&W.z<=68.1)?-15.8:-16.8;}
   W.moving=moved>1e-5;W.phase+=moved*5.2;
   W.pitch=Math.max(-1.25,Math.min(1.25,W.pitch));
   // камера
@@ -5429,7 +5496,7 @@ $('wingB').onclick=()=>{if(!S)return;const n=((S.wing||0)+2)%3-1;S.wing=n;$('win
 const VIEWN=['👁 Мостик','🎥 Со стороны','🛰 Сверху'];
 $('viewB').onclick=()=>{if(!S)return;if(S.walk&&S.wk){S.wk.third=!S.wk.third;S.wk.face=S.wk.yaw;$('viewB').textContent=S.wk.third?'👤 Со стороны':'👁 От лица';$('wView').textContent=S.wk.third?'👁':'👤';return;}S.view3=((S.view3||0)+1)%3;S.look=0;S.zoom=1;$('zoomB').classList.remove('on');$('viewB').textContent=VIEWN[S.view3];$('viewB').classList.toggle('on',S.view3>0);};
 $('walkB').onclick=()=>{if(!S)return;if(S.walk){walkExit();$('walkB').textContent='🚶 Ходить';$('walkB').classList.remove('on');$('viewB').textContent=VIEWN[0];$('viewB').classList.remove('on');}
-  else if(walkEnter()){const fine=matchMedia('(pointer:fine)').matches;$('walkHint').textContent='[v35] '+(fine?'Мышь: просто двигайте, камера поворачивается. W A S D: ходьба, Shift: бег, E: использовать прибор, V: вид, Esc: отпустить мышь (ещё раз Esc: выход)':'Идите джойстиком слева, смотрите: пальцем по экрану');if(fine){try{$('vis').requestPointerLock();}catch(e){}}$('walkB').textContent='🚶 Выйти';$('walkB').classList.add('on');$('viewB').textContent='👁 От лица';$('wView').textContent='👤';}};
+  else if(walkEnter()){const fine=matchMedia('(pointer:fine)').matches;$('walkHint').textContent='[v36] '+(fine?'Мышь: просто двигайте, камера поворачивается. W A S D: ходьба, Shift: бег, E: использовать прибор, V: вид, Esc: отпустить мышь (ещё раз Esc: выход)':'Идите джойстиком слева, смотрите: пальцем по экрану');if(fine){try{$('vis').requestPointerLock();}catch(e){}}$('walkB').textContent='🚶 Выйти';$('walkB').classList.add('on');$('viewB').textContent='👁 От лица';$('wView').textContent='👤';}};
 $('wExit').onclick=()=>$('walkB').click();$('wUse').onclick=()=>walkUse();
 (function(){const hold=(id,k)=>{const b=$(id);if(!b)return;const on=e=>{if(S&&S.wk&&S.wk.steer){S.wk.keys[k]=true;}e.preventDefault();},off=()=>{if(S&&S.wk)S.wk.keys[k]=false;};
  b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off));};hold('stL','a');hold('stR','d');hold('stM','sp');})();$('wkClose').onclick=()=>walkUse();
