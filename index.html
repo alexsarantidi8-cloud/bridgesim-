@@ -148,6 +148,9 @@ body.walking .pane.wkov{display:block!important;position:fixed;inset:0;z-index:7
 body.walking .pane.wkov>*{max-width:min(560px,92vw);margin-left:auto!important;margin-right:auto!important}
 body.walking .pane.wkov .screen{max-width:min(520px,66vh,92vw)!important;border-radius:14px;box-shadow:0 8px 30px #000a}
 body.walking .pane.wkov canvas{max-width:100%;height:auto}
+#wkSteer{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:70;display:none;text-align:center;background:rgba(4,10,16,.78);border:1px solid #2b4a5e;border-radius:12px;padding:8px 14px;color:#dfeaf0;font:600 .95rem system-ui}
+body.steering #wkSteer{display:block}body.steering #wUse{display:block!important}
+#wkSteer .sb{display:flex;gap:8px;justify-content:center;margin:6px 0}#wkSteer .btn{min-width:64px;min-height:44px;touch-action:none}#wkSteer .sh{font-size:.75rem;opacity:.7}
 #wkClose{position:fixed;top:8px;right:8px;z-index:80;display:none;min-height:44px}body.wkpanel #wkClose{display:block}
 #wUse{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:4;display:none;min-height:46px;padding:6px 18px;border-radius:12px;background:rgba(63,182,232,.95);color:#04202f;border:0;font:800 1rem system-ui}
 #fpsC{position:fixed;left:6px;top:6px;z-index:50;background:rgba(0,0,0,.62);color:#7dffb0;font:700 11px ui-monospace,Menlo,Consolas,monospace;padding:3px 7px;border-radius:6px;pointer-events:none;display:none}
@@ -155,6 +158,7 @@ body.walking .pane.wkov canvas{max-width:100%;height:auto}
 </head>
 <body>
 <div class="pane" id="wkHelm"><h3 style="margin:0 0 6px;text-align:center">Штурвал</h3><div class="screen" style="max-width:360px"><canvas id="wheelW" width="360" height="360" aria-label="Штурвал"></canvas></div><div id="wheelWT" class="hint" style="text-align:center;margin:6px 0"></div><div class="drow" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><button class="btn sm" id="wHardP">◀ 35°</button><button class="btn sm" id="wMid">Прямо</button><button class="btn sm" id="wHardS">35° ▶</button><button class="btn sm" id="wAuto">АВТО</button></div></div>
+<div id="wkSteer"><div id="wkSteerT"></div><div class="sb"><button class="btn" id="stL">◀</button><button class="btn" id="stM">прямо</button><button class="btn" id="stR">▶</button></div><div class="sh">A / D — руль · Пробел — прямо · E — отойти</div></div>
 <button class="btn" id="wkClose">✕ Отойти (E)</button>
 <div class="wrap">
 
@@ -1423,8 +1427,8 @@ function drawVisual(ctx,S,t){
   VCH=V3P?V3P.H:WK?WDECK+WK.camY:VCAMH;
   const mx=o.x-fx*OWN.camBack,my=o.y-fy*OWN.camBack;
   const wcs=Math.cos(o.h*D2R),wsn=Math.sin(o.h*D2R);
-  const cam=V3P?{x:mx-Math.sin(o.h*D2R+look)*V3P.D,y:VCH,z:my-Math.cos(o.h*D2R+look)*V3P.D,yaw:o.h*D2R+look}:WK?{x:mx+WK.camX*wcs+WK.camZ*wsn,y:VCH,z:my-WK.camX*wsn+WK.camZ*wcs,yaw:o.h*D2R+look}:{x:mx,y:VCAMH,z:my,yaw:o.h*D2R+look};
-  const lc=V3P?{x:-Math.sin(look)*V3P.D,y:VCH,z:-Math.cos(look)*V3P.D,yaw:look}:WK?{x:WK.camX,y:VCH,z:WK.camZ,yaw:look}:{x:(S.wing||0)*12.5,y:VCAMH,z:0,yaw:look};
+  const cam=V3P?{x:mx-Math.sin(o.h*D2R+look)*V3P.D,y:VCH,z:my-Math.cos(o.h*D2R+look)*V3P.D,yaw:o.h*D2R+look}:WK?{x:mx+(WK.camX*wcs+WK.camZ*wsn)*.72,y:VCH,z:my+(-WK.camX*wsn+WK.camZ*wcs)*.72,yaw:o.h*D2R+look}:{x:mx,y:VCAMH,z:my,yaw:o.h*D2R+look};
+  const lc=V3P?{x:-Math.sin(look)*V3P.D,y:VCH,z:-Math.cos(look)*V3P.D,yaw:look}:WK?{x:WK.camX*.72,y:VCH,z:WK.camZ*.72,yaw:look}:{x:(S.wing||0)*12.5,y:VCAMH,z:0,yaw:look};
   const ownFoam=()=>{  if(!(S.zoom>1)){const ov=Math.abs(o.v)/KN;
     if(ov>1.5){ // пена вдоль бортов и у форштевня (мягкие слои)
       const fo=Math.min(1,ov/14)*(night?0.35:1),line=[[15,-20],[15,100],[9,128],[0,146]];
@@ -4154,7 +4158,7 @@ function wAtlasA(){
 
 /* ---------- атлас «живых» экранов (радар, карта, гирокомпас, конн-дисплей) ---------- */
 function wLiveInit(){const K=_wK(),cv=document.createElement('canvas');cv.width=cv.height=1024*K;const g=cv.getContext('2d');g.scale(K,K);g.imageSmoothingQuality='high';return {cv:cv,g:g};}
-const WLT={tel:[.75,.75,1,1],radar:[0,0,.5,.5],ecdis:[.5,0,1,.5],conn:[0,.5,.5,.75],gyro:[.5,.5,.75,1],eng:[.75,.5,1,.75]};
+const WLT={ap:[0,.75,.25,1],tel:[.75,.75,1,1],radar:[0,0,.5,.5],ecdis:[.5,0,1,.5],conn:[0,.5,.5,.75],gyro:[.5,.5,.75,1],eng:[.75,.5,1,.75]};
 function wLiveUpdate(S){
   const L=_wLive,g=L.g,o=S.own;
   try{g.drawImage($('radar'),0,0,512,512);g.drawImage($('ecdis'),512,0,512,512);g.drawImage($('gyro'),512,512,256,256);}catch(e){}
@@ -4166,6 +4170,15 @@ function wLiveUpdate(S){
   g.fillStyle='#16202c';g.fillRect(768,512,256,256);g.fillStyle='#8fe';g.font='bold 22px Arial,sans-serif';g.fillText('RPM',790,552);
   g.fillStyle='#fff';g.font='bold 52px Arial,sans-serif';g.fillText(String(Math.round(Math.abs(kn)*8.5)),790,620);
   g.fillStyle='#fc4';g.font='bold 20px Arial,sans-serif';g.fillText((o.v>=0?'AHEAD':'ASTERN'),790,660);
+  {const X=0,Y=768,c=128,cy=Y+138,on=S.auto.on,crs=((S.auto.course%360)+360)%360,hd=((S.own.h%360)+360)%360;
+   g.fillStyle='#0b0d0f';g.fillRect(X,Y,256,256);g.fillStyle='#8fa3ad';g.font='bold 15px Arial,sans-serif';g.textAlign='center';g.fillText('AUTOPILOT',c,Y+20);
+   g.beginPath();g.arc(c,cy,100,0,6.2832);g.fillStyle='#1a1f23';g.fill();g.lineWidth=5;g.strokeStyle=on?'#3df08a':'#56626a';g.stroke();
+   for(let i=0;i<72;i++){const a=i*5*Math.PI/180,L=i%6?6:14;g.strokeStyle='#9fb0b8';g.lineWidth=i%6?1:2;g.beginPath();g.moveTo(c+Math.sin(a)*(96-L),cy-Math.cos(a)*(96-L));g.lineTo(c+Math.sin(a)*96,cy-Math.cos(a)*96);g.stroke();}
+   const ha=hd*Math.PI/180;g.fillStyle='#e9eef0';g.beginPath();g.arc(c+Math.sin(ha)*80,cy-Math.cos(ha)*80,5,0,6.2832);g.fill();
+   const ka=(on?crs:hd)*Math.PI/180;g.beginPath();g.arc(c,cy,56,0,6.2832);const kg=g.createRadialGradient(c-14,cy-16,6,c,cy,56);kg.addColorStop(0,'#e7ecee');kg.addColorStop(1,'#7c8890');g.fillStyle=kg;g.fill();
+   g.strokeStyle=on?'#ff9a1a':'#33404a';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(c+Math.sin(ka)*14,cy-Math.cos(ka)*14);g.lineTo(c+Math.sin(ka)*50,cy-Math.sin(ka-ka)*0-Math.cos(ka)*50);g.stroke();g.lineCap='butt';
+   g.fillStyle=on?'#3df08a':'#c8d2d8';g.font='bold 22px Arial,sans-serif';g.fillText(String(Math.round(on?crs:hd)%360).padStart(3,'0')+'°',c,cy+8+30);
+   g.font='bold 12px Arial,sans-serif';g.fillStyle=on?'#3df08a':'#7a868d';g.fillText(on?'AUTO · E — изменить курс':'MANUAL · E — задать курс',c,Y+250);g.textAlign='left';}
   {const X=768,Y=768,fl=S.telFl&&(performance.now()-S.telFl.t<900)?S.telFl.d:0;g.fillStyle='#0c0c0e';g.fillRect(X,Y,256,256);
    g.font='bold 15px Arial,sans-serif';g.textAlign='left';
    for(let i=0;i<TELEG.length;i++){const y=Y+6+i*20,on=(i===S.tel);g.fillStyle=on?'#ff9a1a':'#1b1d20';g.fillRect(X+10,y,236,18);if(on){g.shadowColor='#ff9a1a';g.shadowBlur=12;g.fillRect(X+10,y,236,18);g.shadowBlur=0;}
@@ -4238,7 +4251,11 @@ function wBuildRoom(A){
     bx(B,x0-.02,x1+.02,.98,1.02,zf-.04,zf+.9,[170,200,194],2);
   };
   // центральный пульт
-  conGeo(-3.3,3.3,6.0,8.0);
+  {const A=2.9,Bb=1.7,zc=8.0,wd=.2;let i=0;
+   for(let x=-A;x<A-.01;x+=wd,i++){const xm=x+wd/2,zf=zc-Bb*Math.sqrt(Math.max(0,1-(xm/A)*(xm/A)));
+    solid(B,x,x+wd,.14,.98,zf,zc+.2,TEAL,2);
+    bx(B,x,x+wd,0,.14,zf-.02,zf+.02,i%2?[232,238,228]:[22,26,24]);
+    bx(B,x,x+wd,.98,1.02,zf-.04,zc+.2,[170,200,194],2);}}
   // экраны на центральном пульте: РЛС, пустой, конн-дисплей, ЭКНИС
   const scr=(x0,x1,y0,y1,z,uv,mat,bez)=>{ // монитор лежит под углом, низкий профиль
     const h=y1-y0,t=.66,c=Math.cos(t),sn=Math.sin(t),yb=1.03,n=[0,sn,-c],P=(x,hh,off)=>[x,yb+hh*c,z+hh*sn+(off||0)];
@@ -4247,8 +4264,9 @@ function wBuildRoom(A){
     bz(x0,x1,0,h,[255,255,255],mat,uv,0);
     bx(B,x0-.05,x1+.05,yb-.02,yb+h*c*.55,z+.06,z+h*sn*.7,[20,22,24]);};
   const LA=(k)=>{const t=WLT[k];return t;};
-  scr(-3.05,-1.95,1.08,1.66,7.3,LA('radar'),5,1);scr(1.95,3.05,1.08,1.66,7.3,LA('ecdis'),5,1);
-  scr(-1.2,-.1,1.1,1.4,7.1,LA('conn'),5,1);scr(.1,1.2,1.1,1.4,7.1,LA('eng'),5,1);
+  scr(-2.55,-1.45,1.08,1.66,7.3,LA('radar'),5,1);scr(1.45,2.55,1.08,1.66,7.3,LA('ecdis'),5,1);
+  scr(-1.35,-.45,1.1,1.4,7.25,LA('conn'),5,1);scr(.45,1.35,1.1,1.4,7.25,LA('eng'),5,1);
+  scr(-.3,.3,1.08,1.66,7.2,LA('ap'),5,1);
   // рулевая колонка с оранжевым циферблатом и телеграф
   solid(B,-.55,.55,0,1.1,5.2,5.95,[170,200,196],2);fq(B,'-z',5.195,-.5,.5,.55,1.05,[255,255,255],8,T.wheel);
   gq(B,[-.55,1.16,5.95],[.55,1.16,5.95],[.55,1.12,5.2],[-.55,1.12,5.2],[0,.99,-.1],[255,255,255],8,T.dial);
@@ -4363,15 +4381,31 @@ function wWin(B,dir,c,a0,a1,glass){ // окно с овальными углам
     else{bx(B,c-.04,c+.04,y0-.045,y0,x0,x1,AL);bx(B,c-.04,c+.04,y1,y1+.045,x0,x1,AL);}}
 }
 function WHEEL3D(B){
-  solid(B,-1.9,-1.25,0,.95,4.1,4.75,[150,198,190],2);
-  bx(B,-1.92,-1.23,.95,.99,4.08,4.77,[120,170,162],2);
-  const cx=-1.575,cy=1.2,cz=4.42,a=.55,e2=[0,Math.cos(a),Math.sin(a)],r=.23,BL=[22,22,26];
-  bx(B,cx-.04,cx+.04,.99,cy-.06,cz-.04,cz+.04,[60,62,68]);bx(B,cx-.06,cx+.06,cy-.06,cy+.04,cz-.06,cz+.06,[150,154,160]);
-  const pt=(rr,th,o)=>[cx+rr*Math.cos(th),cy+rr*Math.sin(th)*e2[1]+(o||0),cz+rr*Math.sin(th)*e2[2]];
-  const cube=(p,h,col)=>bx(B,p[0]-h,p[0]+h,p[1]-h,p[1]+h,p[2]-h,p[2]+h,col);
-  for(let i=0;i<36;i++)cube(pt(r,i/36*6.2832),.022,BL);
-  for(let i=0;i<8;i++){const th=i/8*6.2832;for(let rr=.05;rr<r;rr+=.035)cube(pt(rr,th),.013,BL);cube(pt(r+.045,th),.02,BL);}
-  cube(pt(0,0,.02),.05,[110,114,120]);cube(pt(0,0,.07),.025,[30,110,200]);
+  bx(B,-.05,.05,1.14,1.46,4.4,4.5,[60,62,68]);bx(B,-.09,.09,1.4,1.5,4.38,4.52,[120,124,130]);
+}
+let _wWhBuf=null;
+function wheelGeo(deg){
+  const B=[],cx=0,cy=1.52,cz=4.45,a=.55,ey=Math.cos(a),ez=Math.sin(a),r=.25,BL=[24,24,28],ph=-deg*Math.PI/180;
+  const nx=[0,-ez,ey];
+  const P=(rr,th,o)=>{const c=Math.cos(th+ph),s=Math.sin(th+ph);return[cx+rr*c+nx[0]*(o||0),cy+rr*s*ey+nx[1]*(o||0),cz+rr*s*ez+nx[2]*(o||0)];};
+  const norm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};
+  const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const rib=(A,Bp,w,t,col)=>{const d=norm([Bp[0]-A[0],Bp[1]-A[1],Bp[2]-A[2]]),sd=norm(cr(d,nx)),
+    q=(sa,ta)=>[0,1,2].map(k=>sa*sd[k]*w/2+ta*nx[k]*t/2);
+    const c=(p,sa,ta)=>{const o=q(sa,ta);return[p[0]+o[0],p[1]+o[1],p[2]+o[2]];};
+    const f=[[A,-1,-1],[A,1,-1],[Bp,1,-1],[Bp,-1,-1]],g=[[A,-1,1],[A,1,1],[Bp,1,1],[Bp,-1,1]];
+    const F=(arr)=>arr.map(e=>c(e[0],e[1],e[2]));
+    const a1=F(f),b1=F(g);
+    gq(B,b1[0],b1[1],b1[2],b1[3],nx,col,0);gq(B,a1[3],a1[2],a1[1],a1[0],[-nx[0],-nx[1],-nx[2]],col,0);
+    gq(B,a1[0],a1[1],b1[1],b1[0],[-sd[0],-sd[1],-sd[2]].map((v,i)=>-v*0+ -sd[i]*-1),col,0);
+    gq(B,a1[1],a1[2],b1[2],b1[1],sd,col,0);gq(B,a1[2],a1[3],b1[3],b1[2],d,col,0);gq(B,a1[3],a1[0],b1[0],b1[3],[-sd[0],-sd[1],-sd[2]],col,0);};
+  const N=48;for(let i=0;i<N;i++)rib(P(r,i/N*6.2832),P(r,(i+1)/N*6.2832),.035,.03,BL);
+  for(let i=0;i<8;i++){const th=i/8*6.2832;rib(P(.03,th),P(r+.045,th),.02,.02,[40,40,46]);
+    const e=P(r+.07,th);rib(P(r+.035,th),e,.03,.03,[60,38,24]);}
+  rib(P(r,Math.PI/2),P(r+.03,Math.PI/2),.05,.04,[235,200,60]);
+  const H=[P(.0,0,.0)];
+  for(let i=0;i<12;i++){rib(P(.04,i/12*6.2832,.01),P(.04,(i+1)/12*6.2832,.01),.05,.05,[120,124,130]);}
+  return new Float32Array(B);
 }
 function wBuildGlass(){
   const B=[],g=[160,200,230];
@@ -4522,7 +4556,10 @@ function walkExit(){
   try{if(S&&S.wk&&S.wk.panel)walkUse();}catch(e){}if(!S)return;try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}S.walk=false;S.wk=null;S.look=0;document.body.classList.remove('walking','walkfull');const sc=$('vis').parentNode;sc.classList.remove('full');if(_wg){_wg.clearColor(0,0,0,0);_wg.clear(_wg.COLOR_BUFFER_BIT);}}
 function walkKey(e,down){
   const W=S&&S.wk;if(!W)return false;const k=e.key.toLowerCase();
-  if(W.panel){if(down&&(k==='e'||k==='escape')){walkUse();return true;}return false;}
+  if(W.panel){if(down&&(k==='e'||k==='escape')&&!(k==='e'&&document.activeElement&&document.activeElement.tagName==='INPUT')){walkUse();return true;}return false;}
+  if(W.steer){if(down&&(k==='e'||k==='escape')){walkSteer(false);return true;}
+    if(k==='a'||k==='d'){W.keys[k]=down;return true;}if(k===' '){W.keys.sp=down;return true;}if(k==='z'||k==='c'){W.keys[k]=down;return true;}
+    if(k==='w'||k==='s')return true;return false;}
   if(down&&k==='e'){walkUse();return true;}
   if('wasdzc'.indexOf(k)>=0&&k.length===1){W.keys[k]=down;return true;}
   if(k==='shift'){W.keys.shift=down;return false;}
@@ -4531,8 +4568,18 @@ function walkKey(e,down){
 }
 function walkStep(S,dt){
   const W=S.wk;if(!W)return;const K=W.keys;
+  if(W.panel==='crs'&&!$('crs').classList.contains('on')){W.panel=null;W.keys={};document.body.classList.remove('wkpanel');}
+  if(W.steer){
+    const dr=(K.d?1:0)-(K.a?1:0);
+    if(dr||K.sp){if(S.auto.on)S.auto.on=false;if(S.bt&&S.pc)S.pc.hold=null;
+      if(dr)S.rudder=Math.max(-35,Math.min(35,S.rudder+dr*7*dt));
+      else{const r=S.rudder;S.rudder=Math.abs(r)<.4?0:r-Math.sign(r)*Math.min(Math.abs(r),14*dt);}}
+    W.x=WSTEER.x;W.z=WSTEER.z;
+    const el=$('wkSteerT');if(el){const r=S.rudder,t='Штурвал · руль '+(Math.abs(r)<.3?'прямо':(r>0?'+':'−')+Math.abs(r).toFixed(1)+'° '+(r>0?'вправо':'влево'))+(S.auto.on?' · АВТО':'');if(el._t!==t){el._t=t;el.textContent=t;}}
+  }
+  W.whA=(W.whA||0)+(S.rudder*6-(W.whA||0))*Math.min(1,10*dt);
   W.yaw+=((K.c?1:0)-(K.z?1:0))*1.7*dt;
-  let fwd=(K.w?1:0)-(K.s?1:0)+W.jy,str=(K.d?1:0)-(K.a?1:0)+W.jx;
+  let fwd=W.steer?0:(K.w?1:0)-(K.s?1:0)+W.jy,str=W.steer?0:(K.d?1:0)-(K.a?1:0)+W.jx;
   const mag=Math.hypot(fwd,str);if(mag>1){fwd/=mag;str/=mag;}
   const run=K.shift||mag>0.92,spd=(run?2.7:1.35)*Math.min(1,mag);
   const sy=Math.sin(W.yaw),cy=Math.cos(W.yaw),dx=fwd*sy+str*cy,dz=fwd*cy-str*sy;
@@ -4551,24 +4598,36 @@ function walkStep(S,dt){
   let dg=W.yaw*180/Math.PI;dg=((dg+540)%360)-180;S.look=dg;
   // ближайший прибор перед игроком
   let nb=null,bd=1e9;
-  if(!W.panel)for(const I of WINST){const dx=I.x-W.x,dz=I.z-W.z,d=Math.hypot(dx,dz);if(d>I.r)continue;
-    let da=Math.atan2(dx,dz)-W.yaw;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));if(da>1.05)continue;const sc=d+2.4*da;if(sc>=bd)continue;nb=I;bd=sc;}
+  if(W.steer){nb={name:'выйти со штурвала',pane:'helm'};}
+  else if(!W.panel)for(const I of WINST){const dx=I.x-W.x,dz=I.z-W.z,d=Math.hypot(dx,dz);if(d>I.r)continue;
+    let da=Math.atan2(dx,dz)-W.yaw;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));if(da>(I.da||1.05))continue;if(I.pane==='helm'&&W.pitch>-.2)continue;const sc=d+2.4*da;if(sc>=bd)continue;nb=I;bd=sc;}
   if(nb!==W.near){W.near=nb;const b=$('wUse');if(b){b.style.display=nb?'block':'none';if(nb)b.textContent='E · '+nb.name;}}
 }
 const WINST=[
- {x:-2.4,z:7.55,r:3.0,name:'РЛС',pane:'pR'},{x:2.25,z:7.55,r:3.0,name:'Электронная карта',pane:'pE'},
- {x:-.6,z:7.1,r:2.7,name:'Пульт управления',pane:'pW'},{x:.6,z:7.1,r:2.7,name:'Двигатель',pane:'pW'},
+ {x:-2.0,z:7.3,r:3.4,name:'РЛС',pane:'pR'},{x:2.0,z:7.3,r:3.4,name:'Электронная карта',pane:'pE'},
+ {x:0,z:7.2,r:3.4,name:'Автопилот',pane:'crs'},
+ {x:-.9,z:7.25,r:3.0,name:'Пульт управления',pane:'pW'},{x:.9,z:7.25,r:3.0,name:'Двигатель',pane:'pW'},
  {x:1.57,z:5.6,r:2.2,name:'Телеграф',pane:'pW'},
  {x:-8.65,z:7.9,r:3.0,name:'Карта (ЭКНИС)',pane:'pE'},{x:-6.8,z:7.9,r:3.0,name:'РЛС',pane:'pR'},{x:-5.05,z:7.9,r:3.0,name:'Карта (ЭКНИС)',pane:'pE'},
  {x:6.8,z:7.9,r:3.0,name:'Цели и приборы',pane:'pT'},
  {x:-4.7,z:-7.7,r:3.1,name:'Эхолот / карта',pane:'pE'},{x:-3.0,z:-7.7,r:2.9,name:'GPS / карта',pane:'pE'},{x:-6.85,z:-7.7,r:2.9,name:'Гирорегистратор',pane:'pT'}];
-WINST.forEach(I=>{if(I.z>0)I.z+=WDZ;});WINST.push({x:-1.575,z:4.4,r:2.4,name:'Штурвал',pane:'helm'});
+WINST.forEach(I=>{if(I.z>0)I.z+=WDZ;});WINST.push({x:0,z:4.45,r:1.7,da:.75,name:'Штурвал',pane:'helm'});
+const WSTEER={x:0,z:3.5};
+function walkSteer(on){
+  const W=S&&S.wk;if(!W)return;W.steer=!!on;W.keys={};
+  document.body.classList.toggle('steering',!!on);
+  if(on){W.x=WSTEER.x;W.z=WSTEER.z;W.yaw=0;W.pitch=-.12;W.face=0;try{document.exitPointerLock();}catch(e){}}
+  const b=$('wUse');if(b&&!on)b.style.display='none';
+}
 function walkUse(){
   const W=S&&S.wk;if(!W)return;
   if(W.panel){const p=$(W.panel==='helm'?'wkHelm':W.panel);if(p)p.classList.remove('on','wkov');if(W.panel!=='pW')document.body.classList.remove('wkpanel');
     document.body.classList.remove('wkpanel');W.panel=null;W.keys={};return;}
+  if(W.steer){walkSteer(false);return;}
   if(!W.near)return;
   const id=W.near.pane;
+  if(id==='helm'){walkSteer(true);return;}
+  if(id==='crs'){W.panel='crs';W.keys={};try{document.exitPointerLock();}catch(e){}document.body.classList.add('wkpanel');openCrs();const b=$('wUse');if(b)b.style.display='none';return;}
   if(id==='pW'){const h=$('walkHint');if(h){h.textContent='Руль: ← →, телеграф: ↑ ↓ (или штурвал под экраном)';clearTimeout(W._ht);W._ht=setTimeout(()=>{if(h)h.textContent=matchMedia('(pointer:fine)').matches?'Мышь: двигайте — камера поворачивается. W A S D — ходьба, E — прибор, Esc — отпустить мышь':'Джойстик слева, смотрите пальцем по экрану';},4000);}
     try{const w=$('wheelM');if(w&&!matchMedia('(pointer:fine)').matches)w.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}return;}
 W.panel=id;W.keys={};
@@ -4594,6 +4653,7 @@ function walkDraw(S,t){
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,_wT0);gl.uniform1i(_wU.uT0,0);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,_wT1);gl.uniform1i(_wU.uT1,1);
   wAttrib(gl,_wRoom);gl.drawArrays(gl.TRIANGLES,0,_wRoomN);
+  {if(!_wWhBuf)_wWhBuf=gl.createBuffer();const wg=wheelGeo(W.whA||0);gl.bindBuffer(gl.ARRAY_BUFFER,_wWhBuf);gl.bufferData(gl.ARRAY_BUFFER,wg,gl.DYNAMIC_DRAW);wAttrib(gl,_wWhBuf);gl.drawArrays(gl.TRIANGLES,0,wg.length/12);}
   if(W.third){const av=wAvatar(W);gl.bindBuffer(gl.ARRAY_BUFFER,_wAvBuf);gl.bufferData(gl.ARRAY_BUFFER,av,gl.DYNAMIC_DRAW);wAttrib(gl,_wAvBuf);gl.drawArrays(gl.TRIANGLES,0,av.length/12);}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);wAttrib(gl,_wGlass);gl.drawArrays(gl.TRIANGLES,0,_wGlassN);gl.depthMask(true);gl.disable(gl.BLEND);
 }
@@ -4823,7 +4883,9 @@ const VIEWN=['👁 Мостик','🎥 Со стороны','🛰 Сверху']
 $('viewB').onclick=()=>{if(!S)return;if(S.walk&&S.wk){S.wk.third=!S.wk.third;S.wk.face=S.wk.yaw;$('viewB').textContent=S.wk.third?'👤 Со стороны':'👁 От лица';$('wView').textContent=S.wk.third?'👁':'👤';return;}S.view3=((S.view3||0)+1)%3;S.look=0;S.zoom=1;$('zoomB').classList.remove('on');$('viewB').textContent=VIEWN[S.view3];$('viewB').classList.toggle('on',S.view3>0);};
 $('walkB').onclick=()=>{if(!S)return;if(S.walk){walkExit();$('walkB').textContent='🚶 Ходить';$('walkB').classList.remove('on');$('viewB').textContent=VIEWN[0];$('viewB').classList.remove('on');}
   else if(walkEnter()){const fine=matchMedia('(pointer:fine)').matches;$('walkHint').textContent=fine?'Мышь: просто двигайте, камера поворачивается. W A S D: ходьба, Shift: бег, E: использовать прибор, V: вид, Esc: отпустить мышь (ещё раз Esc: выход)':'Идите джойстиком слева, смотрите: пальцем по экрану';if(fine){try{$('vis').requestPointerLock();}catch(e){}}$('walkB').textContent='🚶 Выйти';$('walkB').classList.add('on');$('viewB').textContent='👁 От лица';$('wView').textContent='👤';}};
-$('wExit').onclick=()=>$('walkB').click();$('wUse').onclick=()=>walkUse();$('wkClose').onclick=()=>walkUse();
+$('wExit').onclick=()=>$('walkB').click();$('wUse').onclick=()=>walkUse();
+(function(){const hold=(id,k)=>{const b=$(id);if(!b)return;const on=e=>{if(S&&S.wk&&S.wk.steer){S.wk.keys[k]=true;}e.preventDefault();},off=()=>{if(S&&S.wk)S.wk.keys[k]=false;};
+ b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off));};hold('stL','a');hold('stR','d');hold('stM','sp');})();$('wkClose').onclick=()=>walkUse();
 document.addEventListener('mousemove',e=>{if(S&&S.walk&&S.wk&&document.pointerLockElement===$('vis')){S.wk.yaw+=e.movementX*0.0024;S.wk.pitch-=e.movementY*0.0024;}});
 $('vis').addEventListener('click',()=>{if(S&&S.walk&&matchMedia('(pointer:fine)').matches&&document.pointerLockElement!==$('vis')){try{$('vis').requestPointerLock();}catch(e){}}});
 $('wView').onclick=()=>$('viewB').click();
